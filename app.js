@@ -15,7 +15,7 @@ const caseFields=(c={})=>inp('number','رقم الملف','text',c.number)+inp('
 const friendsData=async()=>(await api('friends')).list;
 const pages={
 home:()=>`<section class="hero"><div><h1 class="title">MYSTERY</h1><h2>حقق .. اكتشف .. حل اللغز</h2><p>ادخل إلى عالم التحقيقات، واستخدم ذكاءك لكشف الحقيقة.</p><a class="btn big" href="#play">▶ ابدأ اللعبة</a></div><img src="hero.webp" alt="قبعة محقق وعدسة مكبرة"></section>
-<p class="center"><small>الإصدار 22</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
+<p class="center"><small>الإصدار 23</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
 <div class="stats"><div class="card">💎 نقاطك<b>${me?.points??0}</b></div><div class="card">⭐ مستواك<b>Lv.${me?.level??1}</b></div><div class="card">🔎 أدلة فحصتها<b>${(me?.points??0)/50}</b></div></div>`,
 profile:()=>`<div class="narrow profile"><form class="card center" data-act="avatar">${av(me)}<h1>${esc(me.username)}</h1><label class="btn">📷 تغيير الصورة<input type="file" name="file" accept="image/*" hidden></label></form>
 <div class="card"><div class="row"><b>المستوى ${me.level}</b><small>${me.points%500} / 500</small></div><progress max="500" value="${me.points%500}"></progress></div>
@@ -52,6 +52,7 @@ const MAIN=['home','rooms','friends','profile'],ICON={home:'<svg viewBox="0 0 24
 pages.play=()=>`<h1 class="center">كيف بدك تلعب؟</h1><div class="modes"><button class="mode" data-play="cases"><i>🕵️</i><b>لعب فردي</b><span>حقق في القضية لوحدك</span></button><button class="mode" data-play="rooms"><i>👥</i><b>لعب جماعي</b><span>غرفة مع أصحابك</span></button></div>`;
 let panel='';
 const NAV={home:'الرئيسية',rooms:'الغرف',friends:'الأصدقاء',profile:'ملفي',achievements:'الإنجازات',settings:'الإعدادات',admin:'الإدارة'};
+ICON.rooms='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><circle cx="4.5" cy="9.5" r="2.4"/><circle cx="19.5" cy="9.5" r="2.4"/><path d="M6.5 20v-2.5a5.5 5.5 0 0 1 11 0V20zM.5 20v-2.5c0-3 2.6-4.8 6-4-1.3 1.2-1.8 2.7-1.8 4.3V20zM23.5 20v-2.5c0-3-2.6-4.8-6-4 1.3 1.2 1.8 2.7 1.8 4.3V20z"/></svg>';
 const UP={play:'home',cases:'play',case:'cases',enter:'rooms',create:'rooms',requests:'friends',achievements:'profile',settings:'profile',admin:'profile',notifications:'home'};
 let unsub,chatSub,noteSub,watched;
 // تنبيه فوري بالدعوات من أي صفحة

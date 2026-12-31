@@ -111,3 +111,15 @@ nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap
 .slots .slot b{flex:1;min-width:0;text-align:start;white-space:normal;overflow-wrap:anywhere}
 .slots .slot small{flex-shrink:0;margin-inline-start:auto}
 button:disabled{opacity:.45;box-shadow:none;cursor:default}
+
+/* الشريط السفلي العائم */
+@media(max-width:760px){
+header nav{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;padding:6px;gap:4px;border-radius:40px;border:1.5px solid #8b2cf5;background:linear-gradient(160deg,#1c0b38,#0a0416 55%,#160830);box-shadow:0 0 18px #8b1cf7aa,inset 0 0 14px #8b1cf733}
+header nav::after{content:"";position:absolute;bottom:-2px;left:30%;right:30%;height:2px;background:linear-gradient(90deg,transparent,#e9c8ff,transparent);box-shadow:0 0 14px 3px #8b1cf7}
+header nav a{position:relative;padding:8px 0 11px;border:1px solid transparent;border-radius:28px;color:#d9c7f5;font-size:13px}
+header nav a i{width:auto;height:28px;background:none;color:#c9a2ff}
+header nav a.on{color:#fff;font-weight:800;border-color:#9d45ff;background:linear-gradient(160deg,#5a17b0,#24084d 60%,#3d0f7d);box-shadow:0 0 14px #8b1cf7cc,inset 0 1px 8px #c084fc55}
+header nav a.on i{background:none;color:#e6d0ff}
+header nav a.on::after{content:"";position:absolute;bottom:3px;left:32%;right:32%;height:3px;border-radius:3px;background:#f0dcff;box-shadow:0 0 8px #c084fc}
+body:not(.inroom) main{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+}
