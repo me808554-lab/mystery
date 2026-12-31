@@ -1,5 +1,5 @@
 // الاستجواب بالذكاء الاصطناعي (Firebase AI Logic). الصق هنا مفتاح reCAPTCHA Enterprise الخاص بـ App Check:
-const RECAPTCHA_KEY='';
+const RECAPTCHA_KEY='6LcHAFYuAAAAAJQA9_vhZcOA4EQIL_ba8CBDnugR';
 const AI_MODEL='gemini-3.5-flash-lite',SDK='https://www.gstatic.com/firebasejs/13.5.0/firebase-';
 let aiReady,CASE,tab='file',who='',asking=false;
 function loadAI(){return aiReady||=Promise.all(['app','app-check','ai'].map(n=>import(SDK+n+'.js'))).then(([A,C,G])=>{const app=A.initializeApp(firebase.app().options,'ai');C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});return{G,ai:G.getAI(app,{backend:new G.GoogleAIBackend()})}}).catch(e=>{aiReady=null;throw e})}

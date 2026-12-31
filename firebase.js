@@ -24,7 +24,7 @@ let p=await get('users/'+i);if(!p){const code=rand(8);p={username:(u.displayName
 if(Date.now()-seen>30000){seen=Date.now();fs.doc('users/'+i).update({seen})}
 return{user:{...p,id:i,admin:!!await get('admins/'+i),level:1+Math.floor(p.points/500)}}}
 need(u,'سجّل الدخول أولاً');const i=u.uid,admin=async()=>need(await get('admins/'+i),'للمدير فقط');
-if(act=='logout'){seen=0;await fbAuth.signOut()}
+if(act=='logout'){await disablePush();seen=0;await fbAuth.signOut()}
 else if(act=='friends'){const l=await all(fs.collection('friends').where('users','array-contains',i));return{list:await Promise.all(l.map(async f=>{const id=f.users.find(x=>x!=i),p=await get('users/'+id)||{username:'؟'};return{id,username:p.username,avatar:p.avatar,ok:f.ok,incoming:f.from!=i,online:f.ok&&Date.now()-p.seen<90000}}))}}
 else if(act=='friend_add'){const t=s('code')&&await get('codes/'+s('code').toUpperCase());need(t&&t.uid!=i,'كود غير صالح');const k=pid(i,t.uid);need(!await get('friends/'+k),'الطلب موجود مسبقاً');await fs.doc('friends/'+k).set({users:[i,t.uid].sort(),from:i,ok:false});await note(t.uid,i,'طلب صداقة من '+u.displayName)}
 else if(act=='friend_accept')await fs.doc('friends/'+pid(i,d.id)).update({ok:true});
