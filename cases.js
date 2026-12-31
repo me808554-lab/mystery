@@ -40,7 +40,7 @@ letter:{c:'c002',who:'tariq',need:'left',re:/كذبه|طلاق|محامي|الس
 const norm=q=>q.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const foundKey=c=>`found_${fbAuth.currentUser?.uid}_${c}`,found=c=>JSON.parse(localStorage.getItem(foundKey(c))||'[]');
 const ALL=()=>CASES.flatMap(x=>x.assets);
-function unlock(aid,q){const c=CASE.c.id,f=found(c),id=Object.keys(LOCK).find(k=>{const l=LOCK[k];return l.who==aid&&!f.includes(k)&&(!l.need||f.includes(l.need))&&l.re.test(norm(q))});
+function unlock(aid,q,item){const c=CASE.c.id,f=found(c),id=Object.keys(LOCK).find(k=>{const l=LOCK[k];return l.who==aid&&!f.includes(k)&&(!l.need||f.includes(l.need))&&(item?(l.show?l.show.includes(item.aid):l.re.test(norm(item.title))):l.re.test(norm(q)))});
 if(!id)return;localStorage.setItem(foundKey(c),JSON.stringify([...f,id]));return{say:LOCK[id].say,title:ALL().find(x=>x.aid==id).title}}
 // أجوبة بدون ذكاء اصطناعي: العمر، الشغل، وين كنت، العلاقة، القهوة، الكاميرا، المصاري، مين القاتل، غير هيك
 const ANS={
