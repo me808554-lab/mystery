@@ -230,3 +230,8 @@ img.evbig[src*="/ev_"],img.evbig[src^="images/017/ev_"]{aspect-ratio:auto;object
 .gid-body dl{direction:rtl;flex:1;min-width:0;margin:0;font-size:13px;gap:4px 8px}
 .idc .gid dt{color:#46557a}
 .gid footer{text-align:center;font-size:11px;padding:4px;border-top:1px dashed #6c4bd1}
+#dm{display:flex;flex-direction:column;gap:4px;height:52vh;overflow-y:auto;margin-bottom:8px;overflow-wrap:anywhere}
+#dm>:first-child{margin-top:auto}
+#dm .msg{align-self:flex-start;max-width:80%;margin:0;padding:8px 12px;border-radius:14px;background:#ffffff14}
+#dm .msg.mine{align-self:flex-end;background:#8b1cf766}
+a.card{color:inherit;text-decoration:none}

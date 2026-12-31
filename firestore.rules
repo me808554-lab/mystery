@@ -20,6 +20,10 @@ service cloud.firestore{match /databases/{db}/documents{
   allow create:if ok()&&request.resource.data.from==me()&&me() in request.resource.data.users&&request.resource.data.ok==false&&request.resource.data.users.size()==2&&f==request.resource.data.users[0]+'_'+request.resource.data.users[1];
   allow update:if ok()&&me() in resource.data.users&&me()!=resource.data.from&&changed().hasOnly(['ok']);
   allow delete:if ok()&&me() in resource.data.users;}
+ match /friends/{f}/dm/{m}{
+  function pal(){return ok()&&me() in get(/databases/$(db)/documents/friends/$(f)).data.users&&get(/databases/$(db)/documents/friends/$(f)).data.ok==true;}
+  allow read:if pal();
+  allow create:if pal()&&request.resource.data.from==me()&&request.resource.data.text is string&&request.resource.data.text.size()<=300;}
  match /rooms/{r}{
   allow get:if ok();
   allow list:if admin()||(ok()&&(me() in resource.data.members||resource.data.public==true||resource.data.locked==true));
