@@ -2,6 +2,7 @@
 const call={room:null,stream:null,sid:'',muted:false,busy:false,peers:new Map,offs:[]};
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 function callUI(){const el=$('#call');if(!el)return;const n=[...call.peers.values()].filter(p=>p.pc.connectionState=='connected').length;
+if(el.dataset.mini){const b=(a,t)=>`<button type="button" class="gbtn" data-call="${a}">${t}</button>`;el.innerHTML=call.stream?b('mute',call.muted?'تشغيل المايك':'كتم المايك')+b('stop','إنهاء المكالمة'):b('start','انضم للمكالمة');return}
 el.innerHTML=call.stream?`<span>${n?'🟢 متصل مع '+n:'🟡 بانتظار أصحابك…'}</span><div><button type="button" class="${call.muted?'ghost':''}" data-call="mute">${call.muted?'🔇 المايك مكتوم':'🎙️ المايك شغال'}</button><button type="button" class="ghost end" data-call="stop">إنهاء</button></div>`:`<span>🎧 مكالمة صوت</span><button type="button" data-call="start" ${call.busy?'disabled':''}>انضم للمكالمة</button>`}
 const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState=='complete')r()})});
 function drop(uid){const p=call.peers.get(uid);if(!p)return;p.pc.close();p.audio.remove();call.peers.delete(uid);callUI()}
