@@ -56,7 +56,7 @@ pages.case=async(id,game)=>{snapTake(id);const{case:c,assets:a,accused,verdict}=
 const of=t=>a.filter(x=>x.type==t),vic=of('victim'),sus=of('suspect'),ev=of('evidence'),places=of('place');
 const card=(x,icon,extra='')=>`<div class="card person">${x.type=='suspect'||x.type=='victim'||x.type=='place'?pic(x,icon):media(x)}<b>${esc(x.title)}</b><p>${esc(x.body)}</p>${extra}</div>`;
 const grid=(l,icon,f=()=>'',empty='لا يوجد بعد.')=>l.length?`<div class="people">${l.map(x=>card(x,icon,f(x))).join('')}</div>`:`<p class="card"><small>${empty}</small></p>`;
-const victims=vic.map(v=>`<div class="card idcard">${pic(v,'🕯️')}<div><small>المقتول</small><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p></div></div>`).join('');
+const victims=vic.map(v=>`<div class="card idcard">${pic(v,'🕯️')}<div><small>المقتول</small><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p>${typeof CARD!='undefined'&&CARD[v.aid]?`<button type="button" class="ghost" data-id="${v.aid}">🪪 الهوية</button>`:''}</div></div>`).join('');
 const sec=(k,body)=>`<section data-sec="${k}" ${tab==k?'':'hidden'}>${body}</section>`;
 const file=`<div class="card idcard">${c.cover?`<img src="${c.cover}" alt="">`:'<i>🗂️</i>'}<div><small>ملف رقم ${esc(c.number)}</small><h2>${esc(c.title)}</h2><p>☠️ المقتول: ${esc(vic[0]?.title)}<br>👤 المشتبه بهم: ${sus.length}</p></div></div>${c.warning?`<p class="warn">⚠️ ${esc(c.warning)}</p>`:''}
 <p>${diff(c.difficulty)}</p><button type="button" class="wide" data-brief>📋 ملخص القضية والمطلوب</button>${video(c.video)}`;
