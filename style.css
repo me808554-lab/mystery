@@ -97,3 +97,5 @@ nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap
 
 .ask{margin:auto;color:var(--text);width:min(340px,calc(100vw - 32px))}.ask::backdrop{background:#000b}.ask h2{margin:0 0 12px}
 .passbox{margin-top:10px}form:has(input[value=public]:checked) .passbox{display:none}
+.room.locked{border-color:#fbbf24;border-inline-start-width:6px}
+.codebox{width:100%;border-top:1px solid var(--line);padding-top:8px}.codebox .bigcode{user-select:all}

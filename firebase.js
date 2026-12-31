@@ -42,7 +42,7 @@ else if(act=='room_case'){const r=await myRoom(i);need(r&&r.leader==i,'القا�
 else if(act=='say'){const r=await myRoom(i);need(r&&s('text'),'اكتب رسالة');await fs.collection(`rooms/${r.id}/messages`).add({from:i,name:u.displayName.slice(0,24),text:s('text').slice(0,300),at:Date.now()})}
 else if(act=='book_get')return{text:(await get(`users/${i}/book/${d.id}`))?.text||''};
 else if(act=='book')await fs.doc(`users/${i}/book/${d.id}`).set({text:s('text').slice(0,5000)});
-else if(act=='public_rooms'){const l=await all(fs.collection('rooms').where('public','==',true));return{list:l.filter(r=>Date.now()-r.at<216e5&&r.members.length<r.max&&!r.started)}}
+else if(act=='public_rooms'){const l=(await Promise.all(['public','locked'].map(k=>all(fs.collection('rooms').where(k,'==',true))))).flat();return{list:l.filter(r=>Date.now()-r.at<216e5&&r.members.length<r.max&&!r.started)}}
 else if(act=='room_leave')await leave(i);
 else if(act=='room_invite'){const r=await myRoom(i);need(r,'غير مسموح');await note(d.id,i,u.displayName+' يدعوك للانضمام إلى غرفته',r.id)}
 else if(act=='notes'){const l=(await all(fs.collection('notes').where('uid','==',i))).sort((a,b)=>b.at-a.at).slice(0,50);l.filter(n=>!n.read).forEach(n=>fs.doc('notes/'+n.id).update({read:true}));return{list:l}}
