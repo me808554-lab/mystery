@@ -47,6 +47,7 @@ service cloud.firestore{match /databases/{db}/documents{
  match /rooms/{r}/signals/{s}{
   allow create:if ok()&&request.resource.data.from==me()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;
   allow read,delete:if ok()&&resource.data.toUid==me();}
- match /rooms/{r}/secret/{p}{allow create,update:if ok()&&getAfter(/databases/$(db)/documents/rooms/$(r)).data.leader==me();}
+ match /rooms/{r}/secret/{p}{allow get:if ok()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;
+  allow create,update:if ok()&&getAfter(/databases/$(db)/documents/rooms/$(r)).data.leader==me();}
  match /rooms/{r}/keys/{u}{allow create,update:if ok()&&u==me();}
 }}

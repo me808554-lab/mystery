@@ -99,3 +99,4 @@ nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap
 .passbox{margin-top:10px}form:has(input[value=public]:checked) .passbox{display:none}
 .room.locked{border-color:#fbbf24;border-inline-start-width:6px}
 .codebox{width:100%;border-top:1px solid var(--line);padding-top:8px}.codebox .bigcode{user-select:all}
+.lock{color:#fbbf24;vertical-align:middle}.pass{font-size:20px;color:#fbbf24;user-select:all}.codebox p{margin-bottom:8px}

@@ -29,7 +29,7 @@ else if(act=='friends'){const l=await all(fs.collection('friends').where('users'
 else if(act=='friend_add'){const t=s('code')&&await get('codes/'+s('code').toUpperCase());need(t&&t.uid!=i,'كود غير صالح');const k=pid(i,t.uid);need(!await get('friends/'+k),'الطلب موجود مسبقاً');await fs.doc('friends/'+k).set({users:[i,t.uid].sort(),from:i,ok:false});await note(t.uid,i,'طلب صداقة من '+u.displayName)}
 else if(act=='friend_accept')await fs.doc('friends/'+pid(i,d.id)).update({ok:true});
 else if(act=='friend_remove')await fs.doc('friends/'+pid(i,d.id)).delete();
-else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{room:{...r,code:r.id},members:await Promise.all(r.members.map(async id=>({id,...await get('users/'+id)||{username:'؟'},...{id}})))}}
+else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{pass:r.locked?(await get(`rooms/${r.id}/secret/pass`).catch(()=>null))?.pass:null,room:{...r,code:r.id},members:await Promise.all(r.members.map(async id=>({id,...await get('users/'+id)||{username:'؟'},...{id}})))}}
 else if(act=='avatar'){need(d.file,'اختر صورة');await fs.doc('users/'+i).update({avatar:await file(d.file,'image/',60000,320)})}
 else if(act=='my_room')return{room:await myRoom(i)||null};
 else if(act=='room_start'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يبدأ');await fs.doc('rooms/'+r.id).update({started:!!d.on})}
