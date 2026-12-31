@@ -143,3 +143,11 @@ header nav a:hover{background:#8b1cf722}
 header nav a.on{color:#fff;font-weight:800;border-color:#9d45ff;background:linear-gradient(160deg,#5a17b0,#24084d 60%,#3d0f7d);box-shadow:0 0 12px #8b1cf7aa}
 }
 @media(max-width:760px){header .logo{margin:0;margin-right:auto}}
+@media(max-width:760px){
+header nav{inset-inline:0;width:min(300px,calc(100vw - 60px));padding:3px;gap:2px;border-width:1px;box-shadow:0 0 10px #8b1cf788}
+header nav a{padding:3px 0 5px;font-size:10px;line-height:1.4;border-radius:18px}
+header nav a i{height:18px}header nav a i svg{width:17px;height:17px}
+header nav a.on::after{bottom:1px}header nav::after{display:none}
+body:not(.inroom) main{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+}
+@media(max-width:760px){#me #bell{order:1}}

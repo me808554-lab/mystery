@@ -15,7 +15,7 @@ const caseFields=(c={})=>inp('number','رقم الملف','text',c.number)+inp('
 const friendsData=async()=>(await api('friends')).list;
 const pages={
 home:()=>`<section class="hero"><div><h1 class="title">MYSTERY</h1><h2>حقق .. اكتشف .. حل اللغز</h2><p>ادخل إلى عالم التحقيقات، واستخدم ذكاءك لكشف الحقيقة.</p><a class="btn big" href="#play">▶ ابدأ اللعبة</a></div><img src="hero.webp" alt="قبعة محقق وعدسة مكبرة"></section>
-<p class="center"><small>الإصدار 25</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
+<p class="center"><small>الإصدار 27</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
 <div class="stats"><div class="card">💎 نقاطك<b>${me?.points??0}</b></div><div class="card">⭐ مستواك<b>Lv.${me?.level??1}</b></div><div class="card">🔎 أدلة فحصتها<b>${(me?.points??0)/50}</b></div></div>`,
 profile:()=>`<div class="narrow profile"><form class="card center" data-act="avatar">${av(me)}<h1>${esc(me.username)}</h1><label class="btn">📷 تغيير الصورة<input type="file" name="file" accept="image/*" hidden></label></form>
 <div class="card"><div class="row"><b>المستوى ${me.level}</b><small>${me.points%500} / 500</small></div><progress max="500" value="${me.points%500}"></progress></div>
