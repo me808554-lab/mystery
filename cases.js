@@ -5,7 +5,7 @@ const face=(bg,hair,long,glasses)=>svg(`${back(bg)}${long?`<path d="M25 78C20 10
 const art=(c,e)=>svg(`${back(c)}<text x="50" y="66" font-size="46" text-anchor="middle">${e}</text>`);
 const A=(aid,type,title,body,file,more={})=>({aid,type,title,body,file,id:'c001/assets/'+aid,builtin:true,...more});
 const CASES=[{killer:'layla',proof:['seen','letter','cam'],
-case:{id:'c002',number:'001',title:'القهوة الأخيرة',difficulty:5,victims:1,published:true,video:'videos/case001.mp4',cover:face('#2a0a5a','#888',0,1),
+case:{id:'c002',number:'001',title:'القهوة الأخيرة',difficulty:3,victims:1,published:true,video:'videos/case001.mp4',cover:face('#2a0a5a','#888',0,1),
 description:'ليلة الخميس الساعة 11:40 انلقى رجل الأعمال سامر الخطيب ميت على مكتبه، مسموم حوالي الساعة 10:30. الباب مش مكسور. كل واحد من اللي حواليه عنده رواية، وكل واحد مخبّي إشي. قارن الأقوال بالأدلة، وواجه كل شخص باللي بتلاقيه.'},
 assets:[
 A('samer','victim','سامر الخطيب','العمر 58. صاحب شركة استيراد. كان عنده موعد مهم يوم السبت.',face('#333','#999',0,1)),
@@ -21,7 +21,7 @@ A('left','evidence','اعتراف طارق','طلعت 10:05 وسامر عايش�
 A('seen','evidence','شهادة كريم','رجعت 10:20 من باب الحديقة، وشفت ليلى حاطة فنجانين القهوة قدام عمي.'),
 A('letter','evidence','أوراق الطلاق','كان سامر رح يوقّع طلاق ليلى السبت، وبتخسر البيت والمصاري.')]},
 {killer:'maya',proof:['card2','paint','msg'],
-case:{id:'c003',number:'002',title:'ليلة المعرض',difficulty:3,victims:1,published:true,video:'videos/case002.mp4',cover:art('#7a1f5c','🖼️'),
+case:{id:'c003',number:'002',title:'ليلة المعرض',difficulty:2,victims:1,published:true,video:'videos/case002.mp4',cover:art('#7a1f5c','🖼️'),
 description:'ليلة افتتاح المعرض انلقى صاحبه فارس النجار ميت بالمخزن الساعة 10، بعد ضربة على راسه. لوحة غالية طلع إنها مزورة. ثلاثة كانوا عندهم سبب.'},
 assets:[
 A('faris','victim','فارس النجار','العمر 52. صاحب المعرض. كان ناوي يعلن إشي مهم آخر الليلة.',face('#444','#777',0,1)),

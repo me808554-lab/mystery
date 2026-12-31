@@ -8,7 +8,7 @@ const logGet=aid=>{try{return JSON.parse(localStorage.getItem(logKey(aid)))||[]}
 function askUI(){const box=$('#askbox');if(!box||!CASE)return;const s=CASE.a.find(x=>x.aid==who);
 box.innerHTML=logGet(who).map(m=>`<p class="msg ${m.me?'mine':''}">${esc(m.text)}</p>`).join('')+(asking?'<p class="msg">…</p>':'')||`<small>اسأل ${esc(s.title)} أي سؤال عن القضية.</small>`;box.scrollTop=box.scrollHeight}
 function openChat(){const s=CASE.a.find(x=>x.aid==who),d=document.createElement('dialog');d.className='chatpage';
-d.innerHTML=`<div class="chathead"><button type="button" class="ghost" data-close>› رجوع</button><img src="${esc(s.file||'')}" alt=""><b>${esc(s.title)}</b></div><div id="askbox"></div><div class="quick">${['كم عمرك؟','وين كنت وقت الجريمة؟','شو علاقتك بالضحية؟'].map(q=>`<button type="button" class="ghost" data-q="${q}">${q}</button>`).join('')}</div><form class="row"><input name="q" maxlength="200" placeholder="اكتب سؤالك" autocomplete="off"><button>اسأل</button></form>`;
+d.innerHTML=`<div class="chathead"><button type="button" class="ghost ic" data-close aria-label="إغلاق المحادثة">✕</button><img src="${esc(s.file||'')}" alt=""><b>${esc(s.title)}</b></div><div id="askbox"></div><div class="quick">${['كم عمرك؟','وين كنت وقت الجريمة؟','شو علاقتك بالضحية؟'].map(q=>`<button type="button" class="ghost" data-q="${q}">${q}</button>`).join('')}</div><form class="row"><input name="q" maxlength="200" placeholder="اكتب سؤالك" autocomplete="off"><button>اسأل</button></form>`;
 d.querySelector('form').onsubmit=e=>{e.preventDefault();ask(e.target.q.value);e.target.reset()};
 d.querySelector('[data-close]').onclick=()=>d.close();d.onclose=()=>{d.remove();render()};document.body.append(d);d.showModal();askUI()}
 function sure(){return new Promise(r=>{const d=document.createElement('dialog');d.className='card ask';d.innerHTML='<form method="dialog"><h2>متأكد بدك تعيد القضية؟</h2><p>بينمسح اتهامك ومحادثاتك.</p><div class="pair"><button value="ok">أعدها</button><button value="no" class="ghost">إلغاء</button></div></form>';d.onclose=()=>{r(d.returnValue=='ok');d.remove()};document.body.append(d);d.showModal()})}
@@ -27,8 +27,12 @@ const chat=model.startChat({history:old.slice(-20).map(m=>({role:m.me?'user':'mo
 const text=(await chat.sendMessage(q)).response.text();save([...old,{me:1,text:q},{text}])}}
 catch(e){console.error(e);save([...old,{me:1,text:q},{text:localReply(aid,q)}])}
 finally{asking=false;askUI()}}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-who],[data-q],[data-reset]');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-who],[data-q],[data-reset],[data-exit],[data-brief],[data-how],[data-return]');if(!t)return;
 if(t.dataset.who){who=t.dataset.who;openChat()}
 else if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('[data-sec]').forEach(x=>x.hidden=x.dataset.sec!=tab);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));main.scrollTop=0}
 else if(t.dataset.q)ask(t.dataset.q);
-else if(await sure()){CASE.a.forEach(x=>localStorage.removeItem(logKey(x.aid)));await api('case_reset',{id:CASE.c.id});tab='file';render()}});
+else if('how' in t.dataset)howTo();
+else if('brief' in t.dataset)brief();
+else if('return' in t.dataset){away='';render()}
+else if('exit' in t.dataset)exitCase(t.dataset.exit=='room',!!t.dataset.lead);
+else if(await sure()){snapDrop();CASE.a.forEach(x=>localStorage.removeItem(logKey(x.aid)));await api('case_reset',{id:CASE.c.id});tab='file';render()}});

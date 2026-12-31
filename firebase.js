@@ -46,6 +46,8 @@ else if(act=='public_rooms'){const l=(await Promise.all(['public','locked'].map(
 else if(act=='room_leave')await leave(i);
 else if(act=='room_invite'){const r=await myRoom(i);need(r,'غير مسموح');await note(d.id,i,u.displayName+' يدعوك للانضمام إلى غرفته',r.id)}
 else if(act=='notes'){const l=(await all(fs.collection('notes').where('uid','==',i))).sort((a,b)=>b.at-a.at).slice(0,50);l.filter(n=>!n.read).forEach(n=>fs.doc('notes/'+n.id).update({read:true}));return{list:l}}
+else if(act=='note_dismiss')await fs.doc('notes/'+d.id).delete();
+else if(act=='note_clear')await Promise.all((await all(fs.collection('notes').where('uid','==',i))).map(n=>fs.doc('notes/'+n.id).delete()));
 else if(act=='cases'){const q=fs.collection('cases'),a=await get('admins/'+i);const mine=await done(i);return{list:await Promise.all((await all(a?q:q.where('published','==',true))).map(async c=>{const as=await all(fs.collection(`cases/${c.id}/assets`));return{...c,percent:as.length?Math.round(100*as.filter(x=>mine.includes(c.id+'_'+x.id)).length/as.length):0}}))}}
 else if(act=='case_reset'){await Promise.all([`users/${i}/accuse/${d.id}`,`users/${i}/book/${d.id}`].map(p=>fs.doc(p).delete().catch(()=>{})))}
 else if(act=='answer_get'){await admin();return{answer:await get(`cases/${d.id}/secret/answer`)}}
