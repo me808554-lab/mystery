@@ -40,3 +40,14 @@ a.mode{border:1px solid var(--line);text-align:center}.cases{display:grid;gap:12
 .msg{width:fit-content;max-width:85%;background:#24143f;border-radius:14px;padding:6px 12px;margin-bottom:8px;overflow-wrap:anywhere}.msg b{display:block;font-size:12px;color:#c59bff}.msg.mine{margin-inline-start:auto;background:#5b16ad}
 @media(max-width:760px){.dock{bottom:80px}.panel{top:25vh;bottom:0;right:0;width:100vw;max-height:none;border-radius:24px 24px 0 0;border-top:2px solid var(--neon)}main:has(.dock){padding-bottom:190px}}
 .cases input,.chips input{width:1px;height:1px;margin:0;padding:0;border:0}
+html,body{overflow-x:hidden}img{max-width:100%}.grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+@media(max-width:760px){body{font-size:15px;min-height:100dvh}header{padding:calc(6px + env(safe-area-inset-top)) 12px 6px}.logo{font-size:17px}.logo b{font-size:24px}
+main{padding:10px 12px calc(76px + env(safe-area-inset-bottom))}h1{font-size:22px;margin-bottom:8px}h2{font-size:17px;margin:14px 0 6px}.card{padding:12px}
+.hero{gap:4px}.hero img{height:20dvh;width:100%}.hero h2{margin:0}.title{font-size:12vw;line-height:1.2}.big{font-size:18px;padding:9px 16px;margin-top:8px}
+.stats{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.stats .card{display:block;padding:8px 2px;font-size:12px}.stats b{font-size:19px}details{padding:8px 12px}
+.modes{gap:10px}.mode{padding:2.5dvh 12px}.mode i{font-size:clamp(32px,7dvh,52px)}.mode b{font-size:20px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slot{width:auto;min-width:0;padding:8px 2px}.slot b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bigcode{font-size:30px}.chips{gap:5px}.cases img,.pick img{width:72px;height:72px}.cases span div,.pick>div{min-width:0}
+nav{padding-bottom:env(safe-area-inset-bottom)}input,textarea,select{font-size:16px}
+.dock{bottom:calc(64px + env(safe-area-inset-bottom));right:8px;left:8px;gap:8px}.dock .fab{flex:1;width:auto;height:46px;border-radius:30px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:15px}.dock .fab i{font-size:18px}
+main:has(.dock){padding-bottom:130px}#toast{bottom:130px}}
