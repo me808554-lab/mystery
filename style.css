@@ -144,10 +144,10 @@ header nav a.on{color:#fff;font-weight:800;border-color:#9d45ff;background:linea
 }
 @media(max-width:760px){header .logo{margin:0;margin-right:auto}}
 @media(max-width:760px){
-header nav{inset-inline:0;width:min(300px,calc(100vw - 60px));padding:3px;gap:2px;border-width:1px;box-shadow:0 0 10px #8b1cf788}
-header nav a{padding:3px 0 5px;font-size:10px;line-height:1.4;border-radius:18px}
-header nav a i{height:18px}header nav a i svg{width:17px;height:17px}
-header nav a.on::after{bottom:1px}header nav::after{display:none}
-body:not(.inroom) main{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+header nav{inset-inline:0;width:min(360px,calc(100vw - 36px));padding:4px;gap:3px;border-width:1px;box-shadow:0 0 14px #8b1cf799}
+header nav a{padding:5px 0 8px;font-size:12px;line-height:1.45;border-radius:22px}
+header nav a i{height:23px}header nav a i svg{width:22px;height:22px}
+header nav a.on::after{bottom:2px}header nav::after{display:none}
+body:not(.inroom) main{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
 @media(max-width:760px){#me #bell{order:1}}
