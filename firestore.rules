@@ -40,6 +40,10 @@ service cloud.firestore{match /databases/{db}/documents{
   allow create:if ok()&&request.resource.data.from==me()&&(exists(/databases/$(db)/documents/friends/$(me()+'_'+request.resource.data.uid))||exists(/databases/$(db)/documents/friends/$(request.resource.data.uid+'_'+me())));}
  match /cases/{c}{allow read:if admin()||(ok()&&resource.data.published==true);allow write:if admin();
   match /assets/{a}{allow read:if admin()||(ok()&&get(/databases/$(db)/documents/cases/$(c)).data.published==true);allow write:if admin();}}
+ match /rooms/{r}/vote/{v}{
+  function inRoom(){return ok()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;}
+  allow read:if inRoom();
+  allow create,update:if inRoom()&&request.resource.data.uid==me()&&v.matches('.*_'+me());}
  match /rooms/{r}/voice/{u}{
   function member(){return ok()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;}
   allow read:if member();

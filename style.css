@@ -217,3 +217,8 @@ button.ghost.danger,.casebar button.ghost.danger{color:#fca5a5;border-color:#f87
 .tray button{display:flex;flex-direction:column;gap:4px;padding:6px;margin:0;background:transparent;border:1px solid var(--line);font-size:12px;line-height:1.3;color:var(--text)}.tray img,.tray i{width:100%;aspect-ratio:1;border-radius:10px;font-style:normal;font-size:30px}
 .composer{display:flex;gap:6px;align-items:center}.composer input{flex:1;min-width:0;margin:0;border-radius:22px}.composer button{margin:0;width:auto;flex-shrink:0}
 .idc{text-align:center}.idc>form>img{width:130px;height:130px;object-fit:cover;border-radius:14px}.idc dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:start}.idc dt{color:var(--dim)}.idc dd{margin:0}
+
+.evbig{display:block;width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;margin:12px auto;border-radius:18px;border:1px solid var(--line);font-size:80px;text-align:center}
+.evinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.evinfo dt{color:var(--dim)}.evinfo dd{margin:0}
+.paper{background:#f4efe2;color:#22180f;padding:16px;border-radius:8px;line-height:1.9}
+#gchat{max-height:240px;overflow-y:auto;margin-bottom:8px}#gvote textarea{width:100%}

@@ -37,8 +37,9 @@ const chat=model.startChat({history:old.filter(m=>!m.sys).slice(-20).map(m=>({ro
 save({text:(await chat.sendMessage(q)).response.text()})}}
 catch(e){console.error(e);save({text:local()})}
 finally{asking=false;askUI()}}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-who],[data-q],[data-reset],[data-exit],[data-brief],[data-how],[data-return],[data-id]');if(!t)return;
-if(t.dataset.id)idCard(t.dataset.id);
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tab],[data-who],[data-q],[data-reset],[data-exit],[data-brief],[data-how],[data-return],[data-id],[data-ev]');if(!t)return;
+if(t.dataset.ev)evPage(t.dataset.ev);
+else if(t.dataset.id)idCard(t.dataset.id);
 else if(t.dataset.who){who=t.dataset.who;openChat()}
 else if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('[data-sec]').forEach(x=>x.hidden=x.dataset.sec!=tab);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==tab));main.scrollTop=0}
 else if(t.dataset.q)ask(t.dataset.q);
