@@ -2,7 +2,7 @@
 const K=[1.4,1.15,1.4];
 const SPOT={tea:[.7,.8,-.5],notebook:[.72,.8,-.15],copy1:[.72,.8,.25],copy2:[.72,.8,.6],sms:[1.3,.8,.9],audio:[.7,.8,.98],bank:[-.55,1.2,-1.95],calls:[.55,1.2,-1.95],clock:[-2.95,1.6,1.95],lamp:[2.6,.05,-1.3],file:[.3,.03,1.55],torn:[2.7,.03,.4],envelope:[-.55,.52,-.35],lampreport:[-.55,.52,.95],docreport:[0,.03,.3],note:[-2.1,1.1,-2.22],receipt:[2.1,1.1,-2.22],key:[-2.6,1.05,-1.55],cam:[3.2,2.3,-1.8],entry:[3.2,1.3,1.2]};
 const FILES={},PCT={};
-function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=2');x.responseType='arraybuffer';
+function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=4');x.responseType='arraybuffer';
 x.onprogress=e=>{if(e.lengthComputable)PCT[n]=Math.round(e.loaded/e.total*100)};
 x.onload=()=>x.status==200&&new TextDecoder().decode(x.response.slice(0,4))=='glTF'?ok(x.response):no(Error(`ملف ${f} مش موجود على الموقع (${x.status})`));
 x.onerror=()=>no(Error(`النت قطع وأنا بحمّل ${f}`));x.send()}).catch(e=>{delete FILES[n];throw e})}
@@ -47,16 +47,22 @@ else if(k=='clock')m=add(new T.SphereGeometry(.2,8,8),'#fff',...w,S,{transparent
 else m=box(.22,.012,.3,k.startsWith('copy')?'#f3e7c3':'#ece9f4',w[0],w[1]+.01,w[2]);
 const tag=label(String(i+1),.3,'#ffd21e',w[0],w[1]+.24,w[2]);const d={aid:x.aid,title:x.title,n:i+1,p:[w[0],w[2]]};m.userData=tag.userData=d;return{m,tag,d}});
 // المحقق
-function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null};
+// بيحرك نص المجسم التحتاني: كل رجل بتتأرجح من الورك عكس التانية
+function legs(o,c){o.traverse(x=>{if(!x.isMesh)return;x.material=x.material.clone();x.material.onBeforeCompile=sh=>{sh.uniforms.amp=c.amp;sh.uniforms.phase=c.phase;
+sh.vertexShader='uniform float amp;uniform float phase;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+float w=smoothstep(-0.08,-0.42,position.y);float side=smoothstep(-0.035,0.035,position.x)*2.0-1.0;float a=sin(phase)*amp*side*w;
+vec2 r=vec2(position.y+0.08,position.z);transformed.y=cos(a)*r.x-sin(a)*r.y-0.08;transformed.z=sin(a)*r.x+cos(a)*r.y;
+transformed.y+=max(0.0,cos(phase)*side)*amp*0.18*smoothstep(-0.45,-0.9,position.y);`)}})}
+function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null,amp:{value:0},phase:{value:0}};
 if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.15,0)}S.add(g);
 const tmp=new T.Group;g.add(tmp);cyl(.2,.3,1.05,'#c9a46b',0,.85,0,tmp);ball(.17,'#d9a178',0,1.55,0,tmp);cyl(.27,.27,.03,'#2e2119',0,1.68,0,tmp);cyl(.14,.17,.15,'#2e2119',0,1.76,0,tmp);[-.11,.11].forEach(x=>cyl(.08,.07,.34,'#24242e',x,.17,0,tmp));
 c.load=k=>{if(c.k!=null)return c;c.k=k;const wait=setInterval(()=>{if(dead||c.body||problem)return clearInterval(wait);if(!name)q('.s-info').textContent=`جاري تحميل شخصيتك ${PCT[k+1]||0}%`},300);
-const fail=e=>{console.error(e);problem='الشخصية: '+e.message;q('.s-info').textContent=problem};
-charFile(k+1).then(buf=>new T.GLTFLoader().parse(buf,'',m=>{if(dead)return;try{const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
+const fail=e=>{console.error(e);problem='الشخصية: '+e.message;q('.s-info').textContent=problem;clearInterval(wait);if(k==0&&!c.body){c.k=null;c.load(1)}};
+charFile(k+1).then(buf=>{const dog=setTimeout(()=>fail(Error(`char${k+1}.glb وصل بس ما انفتح`)),20000);new T.GLTFLoader().parse(buf,'',m=>{clearTimeout(dog);if(dead||c.body)return;try{const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
 o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});g.remove(tmp);c.body=new T.Group;c.body.add(o);g.add(c.body);
-if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}if(!name)info()}catch(e){fail(e)}},fail)).catch(fail);return c};
-c.tick=(move,run,dt,t)=>{if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
-else if(c.body){c.body.position.y=move?Math.abs(Math.sin(t*.009))*.05:0;c.body.rotation.z=move?Math.sin(t*.009)*.035:0;c.body.rotation.x=move?.05:0}};return c}
+if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}if(!name)info();if(!m.animations.length)legs(o,c)}catch(e){fail(e)}},e=>{clearTimeout(dog);fail(e)})}).catch(fail);return c};
+c.tick=(move,run,dt,t)=>{c.amp.value+=((move?run?.6:.42:0)-c.amp.value)*.15;c.phase.value+=move?dt*(run?11:7.5):0;if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();a.timeScale=move&&!run?1.4:1;c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
+else if(c.body){c.body.position.y=move?Math.abs(Math.cos(c.phase.value))*.035:0;c.body.rotation.x=move?.03:0}};return c}
 const hero=person(),pos=hero.g.position;pos.set(3.3,0,2.9);let yaw=.8,pitch=-.2,third=true,keys={},joy=[0,0],near=null,dead=false,sent='',sentAt=0;
 let problem='';const seen=new Set,info=()=>{if(problem)q('.s-info').textContent=problem;else if(ready)q('.s-info').textContent=`مكتب فواز · فحصت ${seen.size} من ${items.length}`};
 const open=d=>{if(Math.hypot(d.p[0]-pos.x,d.p[1]-pos.z)>2.4)return toast('قرّب أكثر');seen.add(d.aid);info();keys={};document.exitPointerLock?.();evPage(d.aid)};
