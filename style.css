@@ -90,3 +90,7 @@ header{padding-block:8px}#me{order:-1}header>nav{margin-inline:auto}.logo{font-s
 nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap:12px}
 @media(max-width:760px){nav a{display:grid;justify-items:center;gap:2px;color:var(--dim);border:0}nav a i{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}nav a.on i{background:#8b1cf740}}
 @media(max-width:760px){nav a.extra{display:none}}
+
+.code{text-align:center;font-size:26px;text-transform:uppercase;letter-spacing:6px}.bigcode{font-size:40px;font-weight:800;letter-spacing:8px}
+.row[hidden]{display:none}
+@media(max-width:760px){.bigcode{font-size:30px}}
