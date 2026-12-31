@@ -123,3 +123,23 @@ header nav a.on i{background:none;color:#e6d0ff}
 header nav a.on::after{content:"";position:absolute;bottom:3px;left:32%;right:32%;height:3px;border-radius:3px;background:#f0dcff;box-shadow:0 0 8px #c084fc}
 body:not(.inroom) main{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 }
+/* حجم متوسط للشريط */
+@media(max-width:760px){
+header nav{inset-inline:18px;bottom:calc(8px + env(safe-area-inset-bottom));padding:4px;max-width:420px;margin-inline:auto}
+header nav a{padding:4px 0 7px;font-size:11px;line-height:1.5;gap:0;border-radius:22px}
+header nav a i{height:22px}header nav a i svg{width:20px;height:20px}
+header nav a.on::after{bottom:2px;height:2px}
+body:not(.inroom) main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+/* شريط الكمبيوتر: نفس شكل شريط التليفون، بالنص */
+@media(min-width:761px){
+header{display:grid;grid-template-columns:1fr auto 1fr;padding:10px 32px}
+header #me{grid-column:1;grid-row:1;justify-self:start}header nav{grid-column:2;grid-row:1;margin:0;flex-wrap:nowrap;gap:4px;padding:5px;border-radius:40px;border:1.5px solid #8b2cf5;background:linear-gradient(160deg,#1c0b38,#0a0416 55%,#160830);box-shadow:0 0 16px #8b1cf788}
+header .logo{grid-column:3;grid-row:1;justify-self:end;margin:0}
+header nav a.extra{display:none}
+header nav a{display:flex;align-items:center;gap:8px;padding:7px 20px;border:1px solid transparent;border-radius:30px;color:#d9c7f5;white-space:nowrap}
+header nav a i{display:block;color:#c9a2ff}header nav a i svg{width:19px;height:19px}
+header nav a:hover{background:#8b1cf722}
+header nav a.on{color:#fff;font-weight:800;border-color:#9d45ff;background:linear-gradient(160deg,#5a17b0,#24084d 60%,#3d0f7d);box-shadow:0 0 12px #8b1cf7aa}
+}
+@media(max-width:760px){header .logo{margin:0;margin-right:auto}}
