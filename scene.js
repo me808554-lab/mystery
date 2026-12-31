@@ -41,19 +41,21 @@ else if(k=='clock')m=add(new T.SphereGeometry(.2,8,8),'#fff',...w,S,{transparent
 else m=box(.22,.012,.3,k.startsWith('copy')?'#f3e7c3':'#ece9f4',w[0],w[1]+.01,w[2]);
 const tag=label(String(i+1),.3,'#ffd21e',w[0],w[1]+.24,w[2]);const d={aid:x.aid,title:x.title,n:i+1,p:[w[0],w[2]]};m.userData=tag.userData=d;return{m,tag,d}});
 // المحقق
-function person(coat,name){const g=new T.Group,legs=[-.11,.11].map(x=>{const l=new T.Group;l.position.set(x,.86,0);cyl(.085,.065,.8,'#24242e',0,-.4,0,l);box(.14,.09,.27,'#17110d',0,-.82,.05,l);g.add(l);return l});
-add(new T.LatheGeometry([[.3,.6],[.22,1],[.25,1.36],[.19,1.47],[.07,1.52]].map(p=>new T.Vector2(...p)),32),coat,0,0,0,g,{side:T.DoubleSide});
-[-.29,.29].forEach(x=>{cyl(.07,.05,.64,coat,x,1.1,0,g).rotation.z=x*.45;ball(.05,'#c98e68',x*1.5,.78,0,g)});cyl(.06,.06,.1,'#c98e68',0,1.55,0,g);ball(.15,'#c98e68',0,1.71,0,g);
-[-.055,.055].forEach(x=>ball(.018,'#1a1210',x,1.73,.14,g));ball(.025,'#b87b58',0,1.69,.15,g);cyl(.25,.25,.025,'#2e2119',0,1.82,0,g);cyl(.13,.155,.14,'#2e2119',0,1.9,0,g);
-if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.2,0)}S.add(g);return{g,legs}}
-const hero=person('#8a6d45'),pos=hero.g.position;pos.set(3.3,0,2.9);let yaw=.8,pitch=-.2,third=false,keys={},joy=[0,0],near=null,dead=false,sent='',sentAt=0;
+function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null};
+if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.15,0)}S.add(g);
+c.load=k=>{if(c.k!=null)return c;c.k=k;new T.GLTFLoader().load(`char${k+1}.glb?v=1`,m=>{if(dead)return;const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
+o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});c.body=new T.Group;c.body.add(o);g.add(c.body);
+if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}},undefined,e=>{console.error(e);toast('ما تحمّلت الشخصية')});return c};
+c.tick=(move,run,dt,t)=>{if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
+else if(c.body){c.body.position.y=move?Math.abs(Math.sin(t*.009))*.05:0;c.body.rotation.z=move?Math.sin(t*.009)*.035:0;c.body.rotation.x=move?.05:0}};return c}
+const hero=person(),pos=hero.g.position;pos.set(3.3,0,2.9);let yaw=.8,pitch=-.2,third=true,keys={},joy=[0,0],near=null,dead=false,sent='',sentAt=0;
 const seen=new Set,info=()=>{if(ready)q('.s-info').textContent=`مكتب فواز · فحصت ${seen.size} من ${items.length}`};
 const open=d=>{if(Math.hypot(d.p[0]-pos.x,d.p[1]-pos.z)>2.4)return toast('قرّب أكثر');seen.add(d.aid);info();keys={};document.exitPointerLock?.();evPage(d.aid)};
 // أصحابك
 let ref=null,off=null;const friends=new Map;
-const push=on=>ref?.set({uid:me.id,pos:[+pos.x.toFixed(2),+pos.z.toFixed(2),+hero.g.rotation.y.toFixed(2)],name:me.username,on,t:Date.now()}).catch(console.error);
-api('my_room').then(({room})=>{if(!room||dead)return;const base=fs.collection(`rooms/${room.id}/vote`);ref=base.doc('pos_'+me.id);push(true);
-off=base.onSnapshot(s=>s.docs.forEach(d=>{const v=d.data();if(!v.pos||v.uid==me.id)return;let f=friends.get(v.uid);if(!f){f=person(['#2f6f8f','#8f3550','#3f7a4a'][friends.size%3],v.name);f.g.position.set(v.pos[0],0,v.pos[1]);friends.set(v.uid,f)}f.v=v;f.at=Date.now()}),console.error)});
+const push=on=>ref?.set({uid:me.id,pos:[+pos.x.toFixed(2),+pos.z.toFixed(2),+hero.g.rotation.y.toFixed(2)],name:me.username,on,k:hero.k,t:Date.now()}).catch(console.error);
+api('my_room').then(({room})=>{if(dead)return;hero.load(Math.max(0,room?.members.indexOf(me.id)??0)%2);if(!room)return;const base=fs.collection(`rooms/${room.id}/vote`);ref=base.doc('pos_'+me.id);push(true);
+off=base.onSnapshot(s=>s.docs.forEach(d=>{const v=d.data();if(!v.pos||v.uid==me.id)return;let f=friends.get(v.uid);if(!f){f=person(v.name).load(v.k?1:0);f.g.position.set(v.pos[0],0,v.pos[1]);friends.set(v.uid,f)}f.v=v;f.at=Date.now()}),console.error)});
 // تحكم
 const dirs={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 const kd=e=>{if(document.querySelector('dialog[open]'))return;if(e.code=='KeyV')third=!third;if(e.code=='KeyE'&&near)return open(near);if(e.code=='KeyF')light();keys[e.code]=true;if(dirs[e.code])e.preventDefault()},ku=e=>delete keys[e.code];
@@ -73,15 +75,14 @@ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s=='light
 const size=()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};size();
 addEventListener('resize',size);addEventListener('keydown',kd);addEventListener('keyup',ku);
 const blocked=(x,z)=>Math.abs(x)>4.5||Math.abs(z)>3.5||BLOCK.some(b=>x>b.min.x-.22&&x<b.max.x+.22&&z>b.min.z-.22&&z<b.max.z+.22);
-const swing=(p,on,t)=>p.legs.forEach((l,i)=>l.rotation.x=on?Math.sin(t*.011+i*Math.PI)*.6:0);
 let last=performance.now();
 function frame(t){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
 let ix=joy[0],iy=joy[1];for(const k in keys)if(dirs[k]){ix+=dirs[k][0];iy+=dirs[k][1]}
 mix?.update(dt);const l=Math.hypot(ix,iy),walk=ready&&l>.1&&!document.querySelector('dialog[open]');
 if(walk){const v=(keys.ShiftLeft?3.8:2.3)*dt/Math.max(1,l),dx=(ix*Math.cos(yaw)-iy*Math.sin(yaw))*v,dz=(-ix*Math.sin(yaw)-iy*Math.cos(yaw))*v;
 if(!blocked(pos.x+dx,pos.z))pos.x+=dx;if(!blocked(pos.x,pos.z+dz))pos.z+=dz;hero.g.rotation.y=Math.atan2(dx,dz)}
-swing(hero,walk,t);
-friends.forEach(f=>{const p=f.g.position,dx=f.v.pos[0]-p.x,dz=f.v.pos[1]-p.z;f.g.visible=f.v.on&&Date.now()-f.at<15000;p.x+=dx*.1;p.z+=dz*.1;f.g.rotation.y=f.v.pos[2];swing(f,Math.hypot(dx,dz)>.08,t)});
+hero.tick(walk,keys.ShiftLeft,dt,t);
+friends.forEach(f=>{const p=f.g.position,dx=f.v.pos[0]-p.x,dz=f.v.pos[1]-p.z;f.g.visible=f.v.on&&Date.now()-f.at<15000;p.x+=dx*.1;p.z+=dz*.1;f.g.rotation.y=f.v.pos[2];f.tick(Math.hypot(dx,dz)>.08,false,dt,t)});
 const state=`${pos.x.toFixed(1)},${pos.z.toFixed(1)}`;if(t-sentAt>(state==sent?5000:400)){sent=state;sentAt=t;push(true)}
 hero.g.visible=third;const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 if(third)cam.position.set(clamp(pos.x+Math.sin(yaw)*2.2,4.5),2.5,clamp(pos.z+Math.cos(yaw)*2.2,3.5));else{cam.position.set(pos.x,1.68+(walk?Math.sin(t*.011)*.025:0),pos.z);hero.g.rotation.y=yaw+Math.PI}
