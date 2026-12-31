@@ -15,7 +15,7 @@ const caseFields=(c={})=>inp('number','رقم الملف','text',c.number)+inp('
 const friendsData=async()=>(await api('friends')).list;
 const pages={
 home:()=>`<section class="hero"><div><h1 class="title">MYSTERY</h1><h2>حقق .. اكتشف .. حل اللغز</h2><p>ادخل إلى عالم التحقيقات، واستخدم ذكاءك لكشف الحقيقة.</p><a class="btn big" href="#play">▶ ابدأ اللعبة</a></div><img src="hero.webp" alt="قبعة محقق وعدسة مكبرة"></section>
-<p class="center"><small>الإصدار 11</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
+<p class="center"><small>الإصدار 12</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
 <div class="stats"><div class="card">💎 نقاطك<b>${me?.points??0}</b></div><div class="card">⭐ مستواك<b>Lv.${me?.level??1}</b></div><div class="card">🔎 أدلة فحصتها<b>${(me?.points??0)/50}</b></div></div>`,
 profile:()=>`<div class="narrow profile"><form class="card center" data-act="avatar">${av(me)}<h1>${esc(me.username)}</h1><label class="btn">📷 تغيير الصورة<input type="file" name="file" accept="image/*" hidden></label></form>
 <div class="card"><div class="row"><b>المستوى ${me.level}</b><small>${me.points%500} / 500</small></div><progress max="500" value="${me.points%500}"></progress></div>
@@ -35,7 +35,7 @@ const top=`<div class="card top"><span>اسم الغرفة: <b>${esc(r.room.name
 const chat=box('chat','دردشة الغرفة','<div class="body" id="chat"></div><form class="row" data-act="say"><input name="text" maxlength="300" placeholder="اكتب رسالة" autocomplete="off"><button>إرسال</button></form>');
 const chatBtn='<button type="button" class="ghost" data-open="chat">💬 الدردشة</button>';
 if(game)return top+await pages.case(c.id,true)+`<div class="bar">${lead?btn('room_start','إنهاء التحقيق',{on:false},1):''}${chatBtn}</div>`+chat;
-return top+`<div class="card center"><small>${r.room.public?'🌍 غرفة عامة':'🔒 غرفة خاصة'}، كود الدعوة</small><p class="bigcode" dir="ltr">${code}</p><div class="pair">${btn('copy','🔗 نسخ الرابط',{code})}${btn('share','📨 إرسال',{code},1)}</div></div>
+return top+`<div class="card center"><small>${r.room.public?'🌍 غرفة عامة':'🔒 غرفة خاصة'}، كود الدعوة</small><p class="bigcode" dir="ltr">${code}</p><div class="pair">${btn('copy','🔗 نسخ الرابط',{code})}${btn('copy_code','📋 نسخ الكود',{code},1)}</div></div>
 <h2>اللاعبون (${r.members.length} من ${max})</h2><div class="slots">${Array.from({length:max},(_,n)=>{const m=r.members[n];return m?`<div class="slot">${av(m)}<b>${esc(m.username)}</b><small>${m.id==r.room.leader?'👑 القائد':'جاهز'}</small></div>`:`<button type="button" class="slot empty" data-open="invite"><span class="av">+</span><small>دعوة</small></button>`}).join('')}</div>
 <h2>القضية</h2>${c?`<div class="card pick">${c.cover?`<img src="${c.cover}" alt="">`:''}<div><b>${esc(c.title)}</b>${c.warning?`<p class="warn">⚠️ ${esc(c.warning)}</p>`:''}<p><small>${esc(c.description)}</small></p></div></div>`:'<p class="card"><small>لم تُختر قضية بعد.</small></p>'}
 ${lead&&cases.length>(c?1:0)?`<div class="others">${cases.filter(x=>x!=c).map(x=>btn('room_case',esc(x.title),{id:x.id},1)).join('')}</div>`:''}
