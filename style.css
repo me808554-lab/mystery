@@ -222,3 +222,4 @@ button.ghost.danger,.casebar button.ghost.danger{color:#fca5a5;border-color:#f87
 .evinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.evinfo dt{color:var(--dim)}.evinfo dd{margin:0}
 .paper{background:#f4efe2;color:#22180f;padding:16px;border-radius:8px;line-height:1.9}
 #gchat{max-height:240px;overflow-y:auto;margin-bottom:8px}#gvote textarea{width:100%}
+img.evbig[src*="/ev_"],img.evbig[src^="images/017/ev_"]{aspect-ratio:auto;object-fit:contain;max-width:100%}
