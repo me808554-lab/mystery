@@ -1,7 +1,7 @@
 let me;const $=s=>document.querySelector(s),main=$('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const ERR={'auth/email-already-in-use':'الاسم مستخدم','auth/invalid-credential':'بيانات الدخول غير صحيحة','auth/wrong-password':'بيانات الدخول غير صحيحة','auth/user-not-found':'بيانات الدخول غير صحيحة','auth/operation-not-allowed':'فعّل Email/Password في Authentication','permission-denied':'رفض Firestore الطلب: تأكد من نشر القواعد','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً'};
-async function api(a,d={}){try{return await db(a,d)}catch(e){console.error(e);toast(typeof e=='string'?e:(ERR[e.code]||'تعذر تنفيذ الطلب: '+(e.code||e.message))+' ['+a+']');throw e}}
+const ERR={'auth/email-already-in-use':'الاسم مستخدم','auth/invalid-credential':'بيانات الدخول غير صحيحة','auth/wrong-password':'بيانات الدخول غير صحيحة','auth/user-not-found':'بيانات الدخول غير صحيحة','auth/operation-not-allowed':'تسجيل الدخول غير متاح حالياً','permission-denied':'ما قدرنا ننفذ الطلب','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً'};
+async function api(a,d={}){try{return await db(a,d)}catch(e){console.error(e);toast(typeof e=='string'?e:(ERR[e.code]||'صار خطأ، جرّب مرة ثانية'));throw e}}
 let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',m.length>30?9000:2500)}
 const av=u=>u.avatar?`<img class="av" alt="" src="${u.avatar}">`:`<span class="av">${esc(u.username[0])}</span>`;
 const btn=(act,label,data={},ghost)=>`<button type="button" class="${ghost?'ghost':''}" data-act="${act}" data-d="${esc(JSON.stringify(data))}">${label}</button>`;
@@ -15,7 +15,7 @@ const caseFields=(c={})=>inp('number','رقم الملف','text',c.number)+inp('
 const friendsData=async()=>(await api('friends')).list;
 const pages={
 home:()=>`<section class="hero"><div><h1 class="title">MYSTERY</h1><h2>حقق .. اكتشف .. حل اللغز</h2><p>ادخل إلى عالم التحقيقات، واستخدم ذكاءك لكشف الحقيقة.</p><a class="btn big" href="#play">▶ ابدأ اللعبة</a></div><img src="hero.webp" alt="قبعة محقق وعدسة مكبرة"></section>
-<p class="center"><small>الإصدار 6</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
+<p class="center"><small>الإصدار 7</small></p><details class="card"><summary><b>تعليمات اللعبة</b></summary><p>اختر قضية، افحص الأدلة والوثائق، قارن الأقوال، وتعاون مع فريقك في غرفة.</p></details>
 <div class="stats"><div class="card">💎 نقاطك<b>${me?.points??0}</b></div><div class="card">⭐ مستواك<b>Lv.${me?.level??1}</b></div><div class="card">🔎 أدلة فحصتها<b>${(me?.points??0)/50}</b></div></div>`,
 profile:()=>`<h1>${av(me)} ${esc(me.username)}</h1><div class="card"><p>كودك: <b dir="ltr">${me.code}</b></p><p><small dir="ltr">UID: ${me.id}</small></p><p>المستوى ${me.level}، النقاط ${me.points}، أدلة فحصتها ${me.points/50}</p><progress max="500" value="${me.points%500}"></progress></div>${form('avatar','<h2>الصورة الشخصية</h2><input type="file" name="file" accept="image/*" required>','حفظ الصورة')}`,
 friends:async()=>{const f=(await friendsData()).filter(x=>x.ok);return `<div class="row"><h1>الأصدقاء</h1><a class="btn" href="#requests">طلبات الصداقة</a></div>${form('friend_add',inp('code','كود صديقك'),'إرسال طلب')}<h2>قائمتك</h2>${list(f,x=>`<div class="card row"><span>${av(x)} ${esc(x.username)} <small>${x.online?'🟢 متصل':'غير متصل'}</small></span>${btn('friend_remove','حذف',{id:x.id},1)}</div>`,'لا أصدقاء بعد. أرسل طلباً بالكود.')}`},
@@ -26,7 +26,7 @@ rooms:async()=>{const r=await api('room');
 if(!r.room){panel='';return `<h1 class="center">اللعب الجماعي</h1><div class="modes"><a class="mode" href="#enter"><i>🔑</i><b>دخول غرفة</b><span>عندك كود أو بدك غرفة عامة</span></a><a class="mode" href="#create"><i>➕</i><b>إنشاء غرفة</b><span>أنت القائد وتعزم أصحابك</span></a></div>`}
 const f=(await friendsData()).filter(x=>x.ok&&!r.members.some(m=>m.id==x.id)),cases=(await api('cases')).list.filter(c=>c.published),lead=r.room.leader==me.id,code=r.room.code,max=r.room.max||6,c=cases.find(c=>c.id==r.room.case),game=r.room.started&&c;
 const box=(id,title,body)=>`<section class="panel" id="p-${id}" ${panel==id?'':'hidden'}><header><b>${title}</b><button type="button" class="x" data-open="${id}" aria-label="إغلاق">✕</button></header>${body}</section>`;
-const top=`<div class="top"><b>${esc(r.room.name)}</b>${btn('room_leave','مغادرة',{},1)}</div>`;
+const top=`<div class="top"><b>${esc(r.room.name)}</b>${btn('room_leave','مغادرة',{},1)}</div><div class="card call" id="call" data-room="${code}"></div>`;
 const chat=box('chat','دردشة الغرفة','<div class="body" id="chat"></div><form class="row" data-act="say"><input name="text" maxlength="300" placeholder="اكتب رسالة" autocomplete="off"><button>إرسال</button></form>');
 const chatBtn='<button type="button" class="ghost" data-open="chat">💬 الدردشة</button>';
 if(game)return top+await pages.case(c.id,true)+`<div class="bar">${lead?btn('room_start','إنهاء التحقيق',{on:false},1):''}${chatBtn}</div>`+chat;
@@ -44,16 +44,15 @@ notifications:async()=>`<h1>الإشعارات</h1>${list((await api('notes')).l
 achievements:()=>`<h1>الإنجازات والمستويات</h1><div class="card">المستوى ${me.level}، يتبقى ${500-me.points%500} نقطة للمستوى التالي<progress max="500" value="${me.points%500}"></progress></div><div class="grid">${[['أول دليل',me.points>=50],['محقق دقيق: 25 دليلاً',me.points>=1250],['المستوى 10',me.level>=10]].map(([t,ok])=>`<div class="card">${ok?'🏆':'🔒'} ${t}</div>`).join('')}</div>`,
 settings:()=>`<h1>الإعدادات</h1><p>${btn('logout','تسجيل الخروج',{},1)}</p>`,
 admin:async()=>{const a=await api('admin');return `<h1>لوحة الإدارة</h1><h2>إضافة قضية</h2>${form('case_save',caseFields(),'إضافة القضية')}<p><a href="#cases">لتعديل قضية أو إضافة محتواها افتحها من صفحة القضايا ←</a></p><h2>المستخدمون</h2>${a.users.map(u=>`<div class="card row">${esc(u.username)}${u.admin?'<small>مدير</small>':btn('user_delete','حظر',{id:u.id},1)}</div>`).join('')}<h2>الغرف</h2>${list(a.rooms,r=>`<div class="card row">${esc(r.name)} (${r.n})${btn('room_delete','إغلاق',{id:r.id},1)}</div>`,'لا غرف نشطة.')}`}};
-pages.board=async()=>{const l=(await Promise.all((await friendsData()).filter(x=>x.ok).map(async x=>({username:x.username,avatar:x.avatar,points:(await get('users/'+x.id))?.points||0})))).concat(me).sort((a,b)=>b.points-a.points);return `<h1>ترتيب الأصدقاء</h1>${l.map((x,n)=>`<div class="card row"><span>${['🥇','🥈','🥉'][n]||n+1} ${av(x)} ${esc(x.username)}</span><b>${x.points}</b></div>`).join('')}`};
 pages.more=()=>`<h1>المزيد</h1><div class="grid">${Object.entries(NAV).filter(([k])=>!MAIN.includes(k)&&k!='more'&&(k!='admin'||me.admin)).map(([k,t])=>`<a class="card" href="#${k}">${ICON[k]} ${t}</a>`).join('')}</div>`;
 const MAIN=['home','cases','rooms','friends','more'],ICON={home:'🏠',cases:'🗂️',rooms:'👥',friends:'🤝',notifications:'🔔',achievements:'🏆',board:'📊',profile:'👤',settings:'⚙️',admin:'🛠️',more:'☰'};
 pages.play=()=>`<h1 class="center">كيف بدك تلعب؟</h1><div class="modes"><button class="mode" data-play="cases"><i>🕵️</i><b>لعب فردي</b><span>حقق في القضية لوحدك</span></button><button class="mode" data-play="rooms"><i>👥</i><b>لعب جماعي</b><span>غرفة مع أصحابك</span></button></div>`;
 let panel='';
-const NAV={home:'الرئيسية',cases:'القضايا',rooms:'الغرف',friends:'الأصدقاء',notifications:'الإشعارات',achievements:'الإنجازات',profile:'ملفي',board:'الترتيب',more:'المزيد',settings:'الإعدادات',admin:'الإدارة'};
+const NAV={home:'الرئيسية',cases:'القضايا',rooms:'الغرف',friends:'الأصدقاء',achievements:'الإنجازات',more:'المزيد',settings:'الإعدادات',admin:'الإدارة'};
 let unsub,chatSub,noteSub,watched;
 // تنبيه فوري بالدعوات من أي صفحة
 function watch(){if(watched===me?.id)return;watched=me?.id;noteSub?.();$('#invite').innerHTML='';if(!me)return;
-noteSub=fs.collection('notes').where('uid','==',me.id).onSnapshot(q=>{const n=q.docs.map(x=>x.data()).filter(x=>!x.read).sort((a,b)=>b.at-a.at).find(x=>x.room);$('#invite').innerHTML=n?`<span>${esc(n.text)}</span>${btn('room_join','انضم',{code:n.room})}`:''},console.error)}
+noteSub=fs.collection('notes').where('uid','==',me.id).onSnapshot(q=>{document.body.classList.toggle('unread',q.docs.some(x=>!x.data().read));const n=q.docs.map(x=>x.data()).filter(x=>!x.read).sort((a,b)=>b.at-a.at).find(x=>x.room);$('#invite').innerHTML=n?`<span>${esc(n.text)}</span>${btn('room_join','انضم',{code:n.room})}`:''},console.error)}
 const sig=r=>r?[r.id,r.members,r.leader,r.case,!!r.started].join('|'):'';
 let seq=0,shown;
 async function render(){const n=++seq;me=(await api('me')).user;let[p,id]=(location.hash.slice(1)||'home').split('/');
@@ -68,6 +67,8 @@ if(n!=seq)return;
 document.body.classList.toggle('inroom',!!room);
 $('nav').innerHTML=me?Object.entries(NAV).filter(([k])=>k!='admin'||me.admin).map(([k,t])=>`<a href="#${k}" class="${k==p?'on':''}${MAIN.includes(k)?'':' extra'}${k=='more'?' more':''}"><i>${ICON[k]}</i>${t}</a>`).join(''):'';
 main.innerHTML=html;
+if(call.room&&room?.id!=call.room)stopCall();callUI();
+$('#me').innerHTML=me?`<a id="bell" href="#notifications" aria-label="الإشعارات">🔔</a><a href="#profile" aria-label="ملفي">${av(me)}</a>`:'';
 const view=p+'/'+(id||'')+!!room?.started;if(view!=shown){main.scrollTop=0;shown=view}
 if(typed&&$('#p-chat input'))$('#p-chat input').value=typed;
 const now=$('form[data-act=book]');if(draft&&now&&now.elements.id.value==draft.id)now.elements.text.value=draft.v;
@@ -78,8 +79,8 @@ unsub?.();unsub=null;if(p=='rooms'){unsub=fs.collection('rooms').where('members'
 function play(to){if(me){location.hash=to;return}
 if(location.protocol=='file:')return toast('تسجيل جوجل لا يعمل من ملف على الجهاز: انشر الموقع أولاً');
 // يجب فتح النافذة مباشرة من الضغطة حتى لا يحجبها المتصفح
-fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>{location.hash=to;render()}).catch(e=>{console.error(e);toast(e.code=='auth/unauthorized-domain'?'أضف رابط الموقع إلى Authorized domains':e.code=='auth/operation-not-allowed'?'فعّل Google في Authentication':'لم يكتمل تسجيل الدخول')})}
-async function run(a,d){if(a=='copy'){try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#join/'+d.code);toast('نُسخ رابط الدعوة')}catch{toast('انسخ الكود: '+d.code)}return}if(a=='share'){const url=location.href.split('#')[0]+'#join/'+d.code;try{if(navigator.share)await navigator.share({title:'MYSTERY',text:'انضم لغرفتي',url});else{await navigator.clipboard.writeText(url);toast('نُسخ الرابط')}}catch{}return}if(/delete|remove/.test(a)&&!confirm('تأكيد الحذف؟'))return;if(a=='room_leave'){if(!confirm('متأكد بدك تطلع من الغرفة؟'))return;panel=''}await api(a,d);if(a=='say'){$('[data-act=say] input').value='';return}if(a=='room_join'||a=='room_create'){$('#invite').innerHTML='';if(location.hash!='#rooms'){location.hash='rooms';return}}if(a!='examine')toast('تم');else toast('+50 نقطة');if(a=='logout')location.hash='home';render()}
+fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>{location.hash=to;render()}).catch(e=>{console.error(e);toast('لم يكتمل تسجيل الدخول')})}
+async function run(a,d){if(a=='copy'){try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#join/'+d.code);toast('نُسخ رابط الدعوة')}catch{toast('انسخ الكود: '+d.code)}return}if(a=='share'){const url=location.href.split('#')[0]+'#join/'+d.code;try{if(navigator.share)await navigator.share({title:'MYSTERY',text:'انضم لغرفتي',url});else{await navigator.clipboard.writeText(url);toast('نُسخ الرابط')}}catch{}return}if(/delete|remove/.test(a)&&!confirm('تأكيد الحذف؟'))return;if(a=='room_leave'){if(!confirm('متأكد بدك تطلع من الغرفة؟'))return;panel='';await stopCall()}await api(a,d);if(a=='say'){$('[data-act=say] input').value='';return}if(a=='room_join'||a=='room_create'){$('#invite').innerHTML='';if(location.hash!='#rooms'){location.hash='rooms';return}}const ok={examine:'+50 نقطة',friend_add:'أرسلنا الطلب',room_invite:'أرسلنا الدعوة'}[a];if(ok)toast(ok);if(a=='logout')location.hash='home';render()}
 $('#invite').onclick=e=>{const b=e.target.closest('button');if(b)run(b.dataset.act,JSON.parse(b.dataset.d))};
 main.onclick=e=>{const o=e.target.closest('[data-open]');if(o){panel=panel==o.dataset.open?'':o.dataset.open;document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!='p-'+panel);const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;return}const g=e.target.closest('[data-play]');if(g)return play(g.dataset.play);const b=e.target.closest('button[data-act]');if(b)run(b.dataset.act,JSON.parse(b.dataset.d))};
 main.onsubmit=async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));delete d.file;const file=f.querySelector('[type=file]')?.files[0];if(file)d.file=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(file)});run(f.dataset.act,d)};
