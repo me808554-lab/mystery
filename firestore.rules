@@ -27,7 +27,7 @@ service cloud.firestore{match /databases/{db}/documents{
   allow update:if ok()&&changed().hasOnly(['members','leader'])&&(
    (!(me() in resource.data.members)&&me() in request.resource.data.members&&request.resource.data.members.hasAll(resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()+1&&request.resource.data.members.size()<=resource.data.get('max',8)&&request.resource.data.leader==resource.data.leader)||
    (me() in resource.data.members&&!(me() in request.resource.data.members)&&resource.data.members.hasAll(request.resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()-1&&request.resource.data.leader in request.resource.data.members&&(resource.data.leader==me()||request.resource.data.leader==resource.data.leader)));
-  allow update:if ok()&&resource.data.leader==me()&&changed().hasOnly(['case']);
+  allow update:if ok()&&resource.data.leader==me()&&changed().hasOnly(['case','started']);
   allow delete:if admin()||(ok()&&resource.data.members==[me()]);}
  match /rooms/{r}/messages/{m}{
   function inRoom(){return ok()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;}
