@@ -104,3 +104,10 @@ nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap
 .slot{width:130px}.slot b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot>*{min-width:0}.slot{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.slot{width:auto}}
 .tag{display:inline-flex;align-items:center;gap:5px;margin-inline-start:8px;padding:2px 12px;border-radius:20px;border:1px solid #fff9;color:#fff;font-style:normal;font-size:13px}.tag .lock{color:#fff}
+/* تجربة: اللاعبون كمستطيلات تحت بعض */
+.slots{display:flex;flex-direction:column;gap:8px}
+.slots .slot{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;border-radius:14px}
+.slots .slot .av{width:38px;height:38px;flex-shrink:0}
+.slots .slot b{flex:1;min-width:0;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.slots .slot small{flex-shrink:0;margin-inline-start:auto}
+button:disabled{opacity:.45;box-shadow:none;cursor:default}
