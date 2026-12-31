@@ -1,0 +1,37 @@
+rules_version='2';
+service cloud.firestore{match /databases/{db}/documents{
+ function me(){return request.auth.uid}
+ function ok(){return request.auth!=null&&!exists(/databases/$(db)/documents/blocked/$(me()))}
+ function admin(){return ok()&&exists(/databases/$(db)/documents/admins/$(me()))}
+ function changed(){return request.resource.data.diff(resource.data).affectedKeys()}
+ function earned(id){let c=request.resource.data.lastCase;let a=request.resource.data.lastAsset;return request.resource.data.points==resource.data.points+50&&exists(/databases/$(db)/documents/cases/$(c)/assets/$(a))&&!exists(/databases/$(db)/documents/users/$(id)/done/$(c+'_'+a))&&existsAfter(/databases/$(db)/documents/users/$(id)/done/$(c+'_'+a));}
+ match /admins/{id}{allow get:if request.auth!=null&&me()==id;}
+ match /blocked/{id}{allow get:if request.auth!=null&&(me()==id||admin());allow list,write:if admin();}
+ match /users/{id}{allow get:if ok();allow list:if admin();
+  allow create:if ok()&&me()==id&&request.resource.data.points==0&&request.resource.data.solved==0&&request.resource.data.attempts==0;
+  allow update:if ok()&&me()==id&&(changed().hasOnly(['seen'])||(changed().hasOnly(['points','lastCase','lastAsset'])&&earned(id)));
+  match /done/{k}{allow read:if ok()&&me()==id;
+   allow create:if ok()&&me()==id&&k==request.resource.data.c+'_'+request.resource.data.a&&getAfter(/databases/$(db)/documents/users/$(id)).data.points==get(/databases/$(db)/documents/users/$(id)).data.points+50&&getAfter(/databases/$(db)/documents/users/$(id)).data.lastCase==request.resource.data.c&&getAfter(/databases/$(db)/documents/users/$(id)).data.lastAsset==request.resource.data.a;}}
+ match /codes/{c}{allow get:if ok();allow create:if ok()&&request.resource.data.uid==me();}
+ match /friends/{f}{
+  allow get:if ok()&&(resource==null||me() in resource.data.users);
+  allow list:if ok()&&me() in resource.data.users;
+  allow create:if ok()&&request.resource.data.from==me()&&me() in request.resource.data.users&&request.resource.data.ok==false&&request.resource.data.users.size()==2&&f==request.resource.data.users[0]+'_'+request.resource.data.users[1];
+  allow update:if ok()&&me() in resource.data.users&&me()!=resource.data.from&&changed().hasOnly(['ok']);
+  allow delete:if ok()&&me() in resource.data.users;}
+ match /rooms/{r}{
+  allow get:if ok();
+  allow list:if admin()||(ok()&&me() in resource.data.members);
+  allow create:if ok()&&request.resource.data.leader==me()&&request.resource.data.members==[me()];
+  allow update:if ok()&&changed().hasOnly(['members','leader'])&&(
+   (!(me() in resource.data.members)&&me() in request.resource.data.members&&request.resource.data.members.hasAll(resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()+1&&request.resource.data.members.size()<=8&&request.resource.data.leader==resource.data.leader)||
+   (me() in resource.data.members&&!(me() in request.resource.data.members)&&resource.data.members.hasAll(request.resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()-1&&request.resource.data.leader in request.resource.data.members&&(resource.data.leader==me()||request.resource.data.leader==resource.data.leader)));
+  allow update:if ok()&&resource.data.leader==me()&&changed().hasOnly(['case']);
+  allow delete:if admin()||(ok()&&resource.data.members==[me()]);}
+ match /notes/{n}{
+  allow read:if ok()&&resource.data.uid==me();
+  allow update:if ok()&&resource.data.uid==me()&&changed().hasOnly(['read']);
+  allow create:if ok()&&request.resource.data.from==me()&&exists(/databases/$(db)/documents/friends/$(me()<request.resource.data.uid?me()+'_'+request.resource.data.uid:request.resource.data.uid+'_'+me()));}
+ match /cases/{c}{allow read:if admin()||(ok()&&resource.data.published==true);allow write:if admin();
+  match /assets/{a}{allow read:if admin()||(ok()&&get(/databases/$(db)/documents/cases/$(c)).data.published==true);allow write:if admin();}}
+}}
