@@ -35,4 +35,4 @@ gDraft={s:'',ev:[],why:''};gSince={};snapDrop();tab='file';document.querySelecto
 modal('card ask',`<h2>❌ خسرتوا القضية</h2><p>${split?'ما اتفقتوا على متهم واحد.':'اتهامكم أو أدلتكم ما بتثبت الحقيقة.'} رجعتوا من البداية: المحادثات والأدلة المخفية انمسحت.</p><button class="wide" value="x">نبدأ من جديد</button>`);render()}
 gOff.push(base.onSnapshot(q=>{docs=q.docs.map(d=>d.data()).filter(d=>d.c==c);draw()},e=>{console.error(e);const b=$('#gvote');if(b)b.innerHTML='<p class="card">التصويت مش شغال. لازم تنشر ملف firestore.rules الجديد.</p>'}));
 gOff.push(fs.collection(`rooms/${room.id}/messages`).orderBy('at').limitToLast(30).onSnapshot(q=>{const b=$('#gchat');if(!b)return;b.innerHTML=q.docs.map(m=>m.data()).map(m=>`<p class="msg ${m.from==me.id?'mine':''}"><b>${esc(m.name)}</b>${esc(m.text)}</p>`).join('')||'<small>ابدأوا النقاش.</small>';b.scrollTop=b.scrollHeight}))}
-const groupBox='<div id="gvote"></div><div class="card"><h3>💬 نقاش الفريق</h3><div id="gchat"></div><form class="composer" data-act="say"><input name="text" maxlength="300" placeholder="اكتب رأيك" autocomplete="off"><button>إرسال</button></form></div>';
+const groupBox='<div id="gvote"></div>';
