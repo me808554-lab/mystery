@@ -14,7 +14,7 @@ need(f.length<=max,'الملف كبير: الحد للمستندات والصو�
 const myRoom=async i=>(await all(fs.collection('rooms').where('members','array-contains',i)))[0];
 async function leave(i){const r=await myRoom(i);if(!r)return;const m=r.members.filter(x=>x!=i),ref=fs.doc('rooms/'+r.id);if(!m.length)return ref.delete();await ref.update({members:m,leader:r.leader==i?m[0]:r.leader})}
 const done=async i=>(await all(fs.collection(`users/${i}/done`))).map(x=>x.id);
-const note=(uid,from,text)=>fs.collection('notes').add({uid,from,text,at:Date.now()/1000,read:false});
+const note=(uid,from,text,room=null)=>fs.collection('notes').add({uid,from,text,room,at:Date.now()/1000,read:false});
 let seen=0;
 async function db(act,d){
 await ready;const s=k=>String(d[k]??'').trim();let u=fbAuth.currentUser;
@@ -34,8 +34,11 @@ else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({n
 else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<8,'الغرفة ممتلئة');await leave(i);await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}}
 else if(act=='examine'){const k=d.c+'_'+d.a;if(!await get(`users/${i}/done/${k}`)){const p=await get('users/'+i),b=fs.batch();b.set(fs.doc(`users/${i}/done/${k}`),{c:d.c,a:d.a});b.update(fs.doc('users/'+i),{points:p.points+50,lastCase:d.c,lastAsset:d.a});await b.commit()}}
 else if(act=='room_case'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يختار القضية');await fs.doc('rooms/'+r.id).update({case:d.id})}
+else if(act=='say'){const r=await myRoom(i);need(r&&s('text'),'اكتب رسالة');await fs.collection(`rooms/${r.id}/messages`).add({from:i,name:u.displayName.slice(0,24),text:s('text').slice(0,300),at:Date.now()})}
+else if(act=='book_get')return{text:(await get(`users/${i}/book/${d.id}`))?.text||''};
+else if(act=='book')await fs.doc(`users/${i}/book/${d.id}`).set({text:s('text').slice(0,5000)});
 else if(act=='room_leave')await leave(i);
-else if(act=='room_invite'){const r=await myRoom(i);need(r,'غير مسموح');await note(d.id,i,u.displayName+' يدعوك إلى غرفة، الكود: '+r.id)}
+else if(act=='room_invite'){const r=await myRoom(i);need(r,'غير مسموح');await note(d.id,i,u.displayName+' يدعوك للانضمام إلى غرفته',r.id)}
 else if(act=='notes'){const l=(await all(fs.collection('notes').where('uid','==',i))).sort((a,b)=>b.at-a.at).slice(0,50);l.filter(n=>!n.read).forEach(n=>fs.doc('notes/'+n.id).update({read:true}));return{list:l}}
 else if(act=='cases'){const q=fs.collection('cases'),a=await get('admins/'+i);const mine=await done(i);return{list:await Promise.all((await all(a?q:q.where('published','==',true))).map(async c=>{const as=await all(fs.collection(`cases/${c.id}/assets`));return{...c,percent:as.length?Math.round(100*as.filter(x=>mine.includes(c.id+'_'+x.id)).length/as.length):0}}))}}
 else if(act=='case'){const c=await get('cases/'+d.id);need(c,'القضية غير موجودة');const mine=await done(i);return{case:c,assets:(await all(fs.collection(`cases/${d.id}/assets`))).map(a=>({...a,aid:a.id,done:mine.includes(d.id+'_'+a.id),id:d.id+'/assets/'+a.id}))}}

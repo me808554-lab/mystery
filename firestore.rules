@@ -10,6 +10,7 @@ service cloud.firestore{match /databases/{db}/documents{
  match /users/{id}{allow get:if ok();allow list:if admin();
   allow create:if ok()&&me()==id&&request.resource.data.points==0&&request.resource.data.solved==0&&request.resource.data.attempts==0;
   allow update:if ok()&&me()==id&&(changed().hasOnly(['seen'])||(changed().hasOnly(['points','lastCase','lastAsset'])&&earned(id)));
+  match /book/{c}{allow read,write:if ok()&&me()==id;}
   match /done/{k}{allow read:if ok()&&me()==id;
    allow create:if ok()&&me()==id&&k==request.resource.data.c+'_'+request.resource.data.a&&getAfter(/databases/$(db)/documents/users/$(id)).data.points==get(/databases/$(db)/documents/users/$(id)).data.points+50&&getAfter(/databases/$(db)/documents/users/$(id)).data.lastCase==request.resource.data.c&&getAfter(/databases/$(db)/documents/users/$(id)).data.lastAsset==request.resource.data.a;}}
  match /codes/{c}{allow get:if ok();allow create:if ok()&&request.resource.data.uid==me();}
@@ -28,6 +29,10 @@ service cloud.firestore{match /databases/{db}/documents{
    (me() in resource.data.members&&!(me() in request.resource.data.members)&&resource.data.members.hasAll(request.resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()-1&&request.resource.data.leader in request.resource.data.members&&(resource.data.leader==me()||request.resource.data.leader==resource.data.leader)));
   allow update:if ok()&&resource.data.leader==me()&&changed().hasOnly(['case']);
   allow delete:if admin()||(ok()&&resource.data.members==[me()]);}
+ match /rooms/{r}/messages/{m}{
+  function inRoom(){return ok()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;}
+  allow read:if inRoom();
+  allow create:if inRoom()&&request.resource.data.from==me()&&request.resource.data.text is string&&request.resource.data.text.size()<=300;}
  match /notes/{n}{
   allow read:if ok()&&resource.data.uid==me();
   allow update:if ok()&&resource.data.uid==me()&&changed().hasOnly(['read']);

@@ -18,3 +18,7 @@ small{color:var(--dim)}progress{width:100%;accent-color:var(--neon)}.auth{max-wi
 @media(max-width:760px){header{justify-content:center}nav{position:fixed;bottom:0;inset-inline:0;z-index:2;background:#0b0618f2;border-top:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 main{padding:16px 14px 90px}.hero{grid-template-columns:1fr}.hero img{order:-1;max-height:220px;object-fit:cover}.big{width:100%}.stats{grid-template-columns:1fr;text-align:start}.stats .card{display:flex;justify-content:space-between;align-items:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav i{display:none}nav .more{display:none}
+#invite{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px;background:var(--card);border-bottom:1px solid var(--neon)}#invite:empty{display:none}
+#chat{max-height:260px;overflow-y:auto;margin-bottom:8px;overflow-wrap:anywhere}form.row input{flex:1;width:auto;margin:0}
+@media(max-width:760px){nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;overflow:visible;padding-bottom:env(safe-area-inset-bottom)}nav .extra{display:none}nav .more{display:block}nav a{text-align:center;font-size:12px;padding:6px 0}nav i{display:block;font-style:normal;font-size:20px}}
