@@ -30,6 +30,7 @@ else if(act=='friend_add'){const t=s('code')&&await get('codes/'+s('code').toUpp
 else if(act=='friend_accept')await fs.doc('friends/'+pid(i,d.id)).update({ok:true});
 else if(act=='friend_remove')await fs.doc('friends/'+pid(i,d.id)).delete();
 else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{room:{...r,code:r.id},members:await Promise.all(r.members.map(async id=>({id,...await get('users/'+id)||{username:'؟'},...{id}})))}}
+else if(act=='avatar'){need(d.file,'اختر صورة');await fs.doc('users/'+i).update({avatar:await file(d.file,'image/',60000,320)})}
 else if(act=='my_room')return{room:await myRoom(i)||null};
 else if(act=='room_start'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يبدأ');await fs.doc('rooms/'+r.id).update({started:!!d.on})}
 else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(6,Math.max(2,+d.max||4)),public:d.vis=='public',case:s('case'),at:Date.now()})}
