@@ -257,3 +257,7 @@ a.card{color:inherit;text-decoration:none}
 #scene *{touch-action:none}.s-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000;pointer-events:none}
 .s-tools button+button+button{top:calc(166px + env(safe-area-inset-top))}
 #toast{z-index:60}
+
+.s-tools button+button+button+button{top:calc(216px + env(safe-area-inset-top))}#scene .s-tools button.on{background:#0f7a43}
+@media(pointer:coarse){#scene .s-tools button{width:48px;height:48px;padding:0;font-size:20px}.s-tools button+button{top:calc(122px + env(safe-area-inset-top))!important}.s-tools button+button+button{top:calc(178px + env(safe-area-inset-top))!important}.s-tools button+button+button+button{top:calc(234px + env(safe-area-inset-top))!important}
+.s-joy{width:128px;height:128px}.s-joy i{left:42px;top:42px}#scene .s-act{min-height:56px;font-size:16px;bottom:calc(56px + env(safe-area-inset-bottom))}}
