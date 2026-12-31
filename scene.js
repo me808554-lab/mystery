@@ -43,19 +43,20 @@ const tag=label(String(i+1),.3,'#ffd21e',w[0],w[1]+.24,w[2]);const d={aid:x.aid,
 // المحقق
 function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null};
 if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.15,0)}S.add(g);
+const tmp=new T.Group;g.add(tmp);cyl(.2,.3,1.05,'#c9a46b',0,.85,0,tmp);ball(.17,'#d9a178',0,1.55,0,tmp);cyl(.27,.27,.03,'#2e2119',0,1.68,0,tmp);cyl(.14,.17,.15,'#2e2119',0,1.76,0,tmp);[-.11,.11].forEach(x=>cyl(.08,.07,.34,'#24242e',x,.17,0,tmp));
 c.load=k=>{if(c.k!=null)return c;c.k=k;new T.GLTFLoader().load(`char${k+1}.glb?v=1`,m=>{if(dead)return;const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
-o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});c.body=new T.Group;c.body.add(o);g.add(c.body);
-if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}},undefined,e=>{console.error(e);toast('ما تحمّلت الشخصية')});return c};
+o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});g.remove(tmp);c.body=new T.Group;c.body.add(o);g.add(c.body);
+if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}},undefined,e=>{console.error(e);problem=`ما تحمّل ملف char${k+1}.glb، تأكد إنه مرفوع جنب office.glb`;info()});return c};
 c.tick=(move,run,dt,t)=>{if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
 else if(c.body){c.body.position.y=move?Math.abs(Math.sin(t*.009))*.05:0;c.body.rotation.z=move?Math.sin(t*.009)*.035:0;c.body.rotation.x=move?.05:0}};return c}
 const hero=person(),pos=hero.g.position;pos.set(3.3,0,2.9);let yaw=.8,pitch=-.2,third=true,keys={},joy=[0,0],near=null,dead=false,sent='',sentAt=0;
-const seen=new Set,info=()=>{if(ready)q('.s-info').textContent=`مكتب فواز · فحصت ${seen.size} من ${items.length}`};
+let problem='';const seen=new Set,info=()=>{if(problem)q('.s-info').textContent=problem;else if(ready)q('.s-info').textContent=`مكتب فواز · فحصت ${seen.size} من ${items.length}`};
 const open=d=>{if(Math.hypot(d.p[0]-pos.x,d.p[1]-pos.z)>2.4)return toast('قرّب أكثر');seen.add(d.aid);info();keys={};document.exitPointerLock?.();evPage(d.aid)};
 // أصحابك
 let ref=null,off=null;const friends=new Map;
 const push=on=>ref?.set({uid:me.id,pos:[+pos.x.toFixed(2),+pos.z.toFixed(2),+hero.g.rotation.y.toFixed(2)],name:me.username,on,k:hero.k,t:Date.now()}).catch(console.error);
 api('my_room').then(({room})=>{if(dead)return;hero.load(Math.max(0,room?.members.indexOf(me.id)??0)%2);if(!room)return;const base=fs.collection(`rooms/${room.id}/vote`);ref=base.doc('pos_'+me.id);push(true);
-off=base.onSnapshot(s=>s.docs.forEach(d=>{const v=d.data();if(!v.pos||v.uid==me.id)return;let f=friends.get(v.uid);if(!f){f=person(v.name).load(v.k?1:0);f.g.position.set(v.pos[0],0,v.pos[1]);friends.set(v.uid,f)}f.v=v;f.at=Date.now()}),console.error)});
+off=base.onSnapshot(s=>s.docs.forEach(d=>{const v=d.data();if(!v.pos||v.uid==me.id)return;let f=friends.get(v.uid);if(!f){f=person(v.name).load(v.k?1:0);f.g.position.set(v.pos[0],0,v.pos[1]);friends.set(v.uid,f)}f.v=v;f.at=Date.now()}),console.error)}).catch(e=>{console.error(e);hero.load(0)});
 // تحكم
 const dirs={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 const kd=e=>{if(document.querySelector('dialog[open]'))return;if(e.code=='KeyV')third=!third;if(e.code=='KeyE'&&near)return open(near);if(e.code=='KeyF')light();keys[e.code]=true;if(dirs[e.code])e.preventDefault()},ku=e=>delete keys[e.code];
