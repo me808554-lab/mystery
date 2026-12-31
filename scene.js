@@ -1,19 +1,20 @@
 // مسرح الجريمة 3D: مكتب فواز
 const K=[1.4,1.15,1.4];
 // أماكن الأدلة بإحداثيات الغرفة الحقيقية: [x, y, z, لفّة]. كل دليل بعيد عن اللي جنبه
-const H=Math.PI/2,TOP=.76,SPOT={
+// الارتفاع هو سطح الأثاث بالضبط: المكتب .898، طقم المكتب .904، الموقد 1.361، الطاولات .756
+const H=Math.PI/2,TOP=.756,SPOT={
 // على المكتب
-tea:[1.05,.91,-.7],notebook:[1.8,.91,-.7],copy1:[1.05,.91,.35],copy2:[1.8,.91,.35],sms:[1.05,.91,1.4],audio:[1.8,.91,1.4],
+tea:[1.1,.898,-.72],notebook:[1.66,.913,-.55],copy1:[1.09,.898,.05],copy2:[1.09,.898,.85],sms:[1.88,.898,.95],audio:[1.62,.898,1.55],
 // طاولة الحيط اليسار
-lamp:[-4.12,TOP,-1.05,H],torn:[-4.12,TOP,-.1,H],envelope:[-4.12,TOP,.85,H],
+lamp:[-4.12,TOP,-1.5,H],torn:[-4.12,TOP,-.75,H],envelope:[-4.12,TOP,0,H],key:[-4.12,TOP,.75,H],note:[-4.12,TOP,1.5,H],
 // طاولة الحيط اليمين
-file:[4.3,TOP,-1.6,-H],lampreport:[4.3,TOP,-.8,-H],docreport:[4.3,TOP,0,-H],
+receipt:[4.3,TOP,-2.4,-H],file:[4.3,TOP,-1.6,-H],lampreport:[4.3,TOP,-.8,-H],docreport:[4.3,TOP,0,-H],
 // طاولة الإفادات قدّام
 st_samer:[-3.3,TOP,3.28,Math.PI],st_marwan:[-2.4,TOP,3.28,Math.PI],st_hiba:[-1.5,TOP,3.28,Math.PI],st_rami:[-.6,TOP,3.28,Math.PI],st_laith:[.3,TOP,3.28,Math.PI],marwan_x:[1.2,TOP,3.28,Math.PI],hiba_x:[2.1,TOP,3.28,Math.PI],garage:[3,TOP,3.28,Math.PI],
-// أماكن ثابتة: الموقد والمكتبة والكرة الأرضية والساعة
-bank:[-.75,1.38,-2.73],calls:[.75,1.38,-2.73],note:[-2.94,1.27,-3.11],receipt:[2.94,1.27,-3.11],key:[-3.64,1.21,-2.17],clock:[-4.13,1.84,2.73],cam:[4.48,2.65,-2.52],
-// لوحة الدخول جنب الباب
-entry:[4.7,1.5,.72]};
+// على الموقد
+bank:[-.72,1.361,-3.4],calls:[.72,1.361,-3.35],
+// على الحيط
+clock:[-4.13,1.84,2.73],cam:[4.48,2.65,-2.52],entry:[4.74,1.5,.72]};
 const FILES={},PCT={};
 function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=4');x.responseType='arraybuffer';
 x.onprogress=e=>{if(e.lengthComputable)PCT[n]=Math.round(e.loaded/e.total*100)};
@@ -44,13 +45,15 @@ function drink(x,y,z,liquid){const g=new T.Group;g.position.set(x,y,z);S.add(g);
 add(new T.LatheGeometry(v([[0,0],[.06,.004],[.095,.018]]),32),'#f4efe6',0,0,0,g,china);add(new T.LatheGeometry(v([[0,.012],[.035,.014],[.05,.05],[.056,.1]]),32),'#f4efe6',0,0,0,g,china);
 add(new T.CircleGeometry(.052,32),liquid,0,.088,0,g,{roughness:.15}).rotation.x=-Math.PI/2;add(new T.TorusGeometry(.028,.007,10,24),'#f4efe6',.066,.056,0,g,china);return g}
 // الغرفة
-const BLOCK=[];let mix=null,ready=false;
+const BLOCK=[];let ready=false;
 new T.GLTFLoader().load('office.glb?v=1',g=>{if(dead)return;g.scene.scale.set(...K);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});S.add(g.scene);S.updateMatrixWorld(true);
 g.scene.traverse(o=>{if(/^(Executive_Desk|Guest_Chair|Fireplace|Bookcase_[LR]|Globe_Stand|Tall_Clock|Fig_Tree|Leather_Chair)(_[12]|_Base)?$/.test(o.name))BLOCK.push(new T.Box3().setFromObject(o))});
-mix=new T.AnimationMixer(g.scene);g.animations.forEach(a=>mix.clipAction(a).play());ready=true;info()},undefined,e=>{console.error(e);q('.s-info').textContent='ما تحمّل ملف الغرفة office.glb'});
+g.scene.traverse(o=>{if(/^Gold_Curtain_[LR]$/.test(o.name))o.scale.z=1});ready=true;info()},undefined,e=>{console.error(e);q('.s-info').textContent='ما تحمّل ملف الغرفة office.glb'});
 // طاولات الأدلة (بتمنع المشي من خلالها)
-[[-4.12,-.1,.55,2.6],[4.3,-.8,.55,2.2],[-.15,3.3,7.1,.5]].forEach(([x,z,w,d])=>{box(w,.06,d,'#4a2c1a',x,TOP-.035,z);
+[[-4.12,0,.55,3.6],[4.3,-1.2,.55,3],[-.15,3.3,7.1,.5]].forEach(([x,z,w,d])=>{box(w,.06,d,'#4a2c1a',x,TOP-.035,z);
 [-1,1].forEach(a=>[-1,1].forEach(b=>box(.07,TOP-.06,.07,'#2e1b10',x+a*(w/2-.07),(TOP-.06)/2,z+b*(d/2-.07))));BLOCK.push(new T.Box3(new T.Vector3(x-w/2,0,z-d/2),new T.Vector3(x+w/2,TOP,z+d/2)))});
+// ذراع تثبيت الكاميرا بالحيط
+box(.3,.05,.05,'#2b2d33',4.61,2.65,-2.52);
 // الباب على الحيط اليمين
 const DX=4.73,DZ=1.6;box(.06,2.42,1.3,'#2e1b10',DX,1.21,DZ);box(.05,2.3,1.1,'#6b4024',DX-.04,1.15,DZ);
 [.6,1.7].forEach(y=>box(.02,.85,.78,'#57331c',DX-.07,y,DZ));ball(.05,'#c9a227',DX-.11,1.08,DZ+.4);
@@ -84,7 +87,7 @@ return g}
 const items=evList().map((x,i)=>{const k=x.aid.replace('f17_',''),[px,py,pz,turnY=0]=SPOT[k]||[-2+i%5,.03,2.2],w=[px,py,pz];let m;
 if(k=='tea'){m=drink(...w,'#8a3b12')}
 else if(k=='clock')m=add(new T.SphereGeometry(.2,8,8),'#fff',...w,S,{transparent:true,opacity:0});
-else{m=prop(k,x);m.position.set(w[0],w[1]+.012,w[2]);m.rotation.y=turnY}
+else{m=prop(k,x);m.position.set(...w);m.rotation.y=turnY}
 m.traverse(o=>o.userData={});
 const tag=label(String(i+1),.3,'#ffd21e',w[0],w[1]+.24,w[2]);const d={aid:x.aid,title:x.title,n:i+1,p:[w[0],w[2]]};m.traverse(o=>o.userData=d);tag.userData=d;return{m,tag,d}});
 // المحقق
@@ -133,7 +136,7 @@ const blocked=(x,z)=>Math.abs(x)>4.5||Math.abs(z)>3.5||BLOCK.some(b=>x>b.min.x-.
 let last=performance.now();
 function frame(t){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
 let ix=joy[0],iy=joy[1];for(const k in keys)if(dirs[k]){ix+=dirs[k][0];iy+=dirs[k][1]}
-mix?.update(dt);const l=Math.hypot(ix,iy),walk=ready&&l>.1&&!document.querySelector('dialog[open]');
+const l=Math.hypot(ix,iy),walk=ready&&l>.1&&!document.querySelector('dialog[open]');
 if(walk){const v=(keys.ShiftLeft?3.8:2.3)*dt/Math.max(1,l),dx=(ix*Math.cos(yaw)-iy*Math.sin(yaw))*v,dz=(-ix*Math.sin(yaw)-iy*Math.cos(yaw))*v;
 if(!blocked(pos.x+dx,pos.z))pos.x+=dx;if(!blocked(pos.x,pos.z+dz))pos.z+=dz;hero.g.rotation.y=Math.atan2(dx,dz)}
 hero.tick(walk,keys.ShiftLeft,dt,t);
