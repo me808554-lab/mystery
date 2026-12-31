@@ -30,8 +30,8 @@ else if(act=='friend_add'){const t=s('code')&&await get('codes/'+s('code').toUpp
 else if(act=='friend_accept')await fs.doc('friends/'+pid(i,d.id)).update({ok:true});
 else if(act=='friend_remove')await fs.doc('friends/'+pid(i,d.id)).delete();
 else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{room:{...r,code:r.id},members:await Promise.all(r.members.map(async id=>({id,...await get('users/'+id)||{username:'؟'},...{id}})))}}
-else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i]})}
-else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<8,'الغرفة ممتلئة');await leave(i);await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}}
+else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(8,Math.max(2,+d.max||4))})}
+else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<(r.max||8),'الغرفة ممتلئة');await leave(i);await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}}
 else if(act=='examine'){const k=d.c+'_'+d.a;if(!await get(`users/${i}/done/${k}`)){const p=await get('users/'+i),b=fs.batch();b.set(fs.doc(`users/${i}/done/${k}`),{c:d.c,a:d.a});b.update(fs.doc('users/'+i),{points:p.points+50,lastCase:d.c,lastAsset:d.a});await b.commit()}}
 else if(act=='room_case'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يختار القضية');await fs.doc('rooms/'+r.id).update({case:d.id})}
 else if(act=='say'){const r=await myRoom(i);need(r&&s('text'),'اكتب رسالة');await fs.collection(`rooms/${r.id}/messages`).add({from:i,name:u.displayName.slice(0,24),text:s('text').slice(0,300),at:Date.now()})}

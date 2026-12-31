@@ -22,3 +22,10 @@ nav i{display:none}nav .more{display:none}
 #invite{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px;background:var(--card);border-bottom:1px solid var(--neon)}#invite:empty{display:none}
 #chat{max-height:260px;overflow-y:auto;margin-bottom:8px;overflow-wrap:anywhere}form.row input{flex:1;width:auto;margin:0}
 @media(max-width:760px){nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;overflow:visible;padding-bottom:env(safe-area-inset-bottom)}nav .extra{display:none}nav .more{display:block}nav a{text-align:center;font-size:12px;padding:6px 0}nav i{display:block;font-style:normal;font-size:20px}}
+.center{text-align:center}.modes,.lobby{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:760px;margin:auto}
+.mode{display:grid;gap:8px;justify-items:center;border-radius:24px;padding:40px 16px;background:var(--card)}.mode i{font-size:56px;font-style:normal}.mode b{font-size:24px}
+.chips{display:flex;gap:8px;margin-bottom:16px}.chips label{flex:1}.chips input{position:absolute;opacity:0}.chips span{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}.chips :checked+span{background:var(--neon)}.chips :focus-visible+span{outline:2px solid #d8b4fe}
+.lobby form{display:flex;flex-direction:column}.lobby button{margin-top:auto}.code{text-align:center;font-size:26px;text-transform:uppercase;letter-spacing:6px}.bigcode{font-size:40px;font-weight:800;letter-spacing:8px}.picked{border-color:var(--neon);box-shadow:0 0 24px #8b1cf788}
+.dock{position:fixed;right:16px;top:110px;z-index:3;display:grid;gap:10px;justify-items:center}.dock>div{display:flex;gap:8px}.fab{width:64px;height:64px;padding:0;border-radius:50%;font-size:28px}.fab.small{width:46px;height:46px;font-size:20px}
+.panel{position:fixed;right:16px;top:250px;z-index:4;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 340px);overflow:auto}.panel[hidden]{display:none}
+@media(max-width:760px){.modes,.lobby{grid-template-columns:1fr}.mode{padding:24px}.dock{top:auto;bottom:80px}.panel{top:auto;bottom:210px;max-height:55vh}main:has(.dock){padding-bottom:230px}}
