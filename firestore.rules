@@ -25,7 +25,7 @@ service cloud.firestore{match /databases/{db}/documents{
   allow list:if admin()||(ok()&&(me() in resource.data.members||resource.data.public==true));
   allow create:if ok()&&request.resource.data.leader==me()&&request.resource.data.members==[me()]&&request.resource.data.max is int&&request.resource.data.max>=2&&request.resource.data.max<=8&&request.resource.data.public is bool;
   allow update:if ok()&&changed().hasOnly(['members','leader'])&&(
-   (!(me() in resource.data.members)&&me() in request.resource.data.members&&request.resource.data.members.hasAll(resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()+1&&request.resource.data.members.size()<=resource.data.get('max',8)&&request.resource.data.leader==resource.data.leader)||
+   (!(me() in resource.data.members)&&me() in request.resource.data.members&&request.resource.data.members.hasAll(resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()+1&&request.resource.data.members.size()<=resource.data.get('max',8)&&request.resource.data.leader==resource.data.leader&&(resource.data.get('locked',false)==false||get(/databases/$(db)/documents/rooms/$(r)/keys/$(me())).data.pass==get(/databases/$(db)/documents/rooms/$(r)/secret/pass).data.pass))||
    (me() in resource.data.members&&!(me() in request.resource.data.members)&&resource.data.members.hasAll(request.resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()-1&&request.resource.data.leader in request.resource.data.members&&(resource.data.leader==me()||request.resource.data.leader==resource.data.leader)));
   allow update:if ok()&&resource.data.leader==me()&&changed().hasOnly(['case','started']);
   allow delete:if admin()||(ok()&&resource.data.members==[me()]);}
@@ -47,4 +47,6 @@ service cloud.firestore{match /databases/{db}/documents{
  match /rooms/{r}/signals/{s}{
   allow create:if ok()&&request.resource.data.from==me()&&me() in get(/databases/$(db)/documents/rooms/$(r)).data.members;
   allow read,delete:if ok()&&resource.data.toUid==me();}
+ match /rooms/{r}/secret/{p}{allow create,update:if ok()&&getAfter(/databases/$(db)/documents/rooms/$(r)).data.leader==me();}
+ match /rooms/{r}/keys/{u}{allow create,update:if ok()&&u==me();}
 }}

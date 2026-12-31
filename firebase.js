@@ -33,8 +33,10 @@ else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{room
 else if(act=='avatar'){need(d.file,'اختر صورة');await fs.doc('users/'+i).update({avatar:await file(d.file,'image/',60000,320)})}
 else if(act=='my_room')return{room:await myRoom(i)||null};
 else if(act=='room_start'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يبدأ');await fs.doc('rooms/'+r.id).update({started:!!d.on})}
-else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(6,Math.max(2,+d.max||4)),public:d.vis=='public',case:s('case'),at:Date.now()})}
-else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<(r.max||8),'الغرفة ممتلئة');await leave(i);await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}}
+else if(act=='room_create'){const locked=d.vis!='public',pw=s('pass');need(!locked||pw.length>=4,'اكتب كلمة سر من 4 خانات على الأقل');await leave(i);const k=rand(6),b=fs.batch();b.set(fs.doc('rooms/'+k),{name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(6,Math.max(2,+d.max||4)),public:!locked,locked,case:s('case'),at:Date.now()});if(locked)b.set(fs.doc(`rooms/${k}/secret/pass`),{pass:pw.slice(0,30)});await b.commit()}
+else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<(r.max||8),'الغرفة ممتلئة');
+if(r.locked){const pw=await askPass();if(!pw)return{cancel:true};await fs.doc(`rooms/${k}/keys/${i}`).set({pass:pw})}
+await leave(i);try{await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}catch(e){if(r.locked&&e.code=='permission-denied')throw 'كلمة السر غلط';throw e}}}
 else if(act=='examine'){const k=d.c+'_'+d.a;if(!await get(`users/${i}/done/${k}`)){const p=await get('users/'+i),b=fs.batch();b.set(fs.doc(`users/${i}/done/${k}`),{c:d.c,a:d.a});b.update(fs.doc('users/'+i),{points:p.points+50,lastCase:d.c,lastAsset:d.a});await b.commit()}}
 else if(act=='room_case'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يختار القضية');await fs.doc('rooms/'+r.id).update({case:d.id})}
 else if(act=='say'){const r=await myRoom(i);need(r&&s('text'),'اكتب رسالة');await fs.collection(`rooms/${r.id}/messages`).add({from:i,name:u.displayName.slice(0,24),text:s('text').slice(0,300),at:Date.now()})}

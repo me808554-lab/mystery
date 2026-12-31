@@ -94,3 +94,6 @@ nav i svg,.link svg{display:block}.link span{display:flex;align-items:center;gap
 .code{text-align:center;font-size:26px;text-transform:uppercase;letter-spacing:6px}.bigcode{font-size:40px;font-weight:800;letter-spacing:8px}
 .row[hidden]{display:none}
 @media(max-width:760px){.bigcode{font-size:30px}}
+
+.ask{margin:auto;color:var(--text);width:min(340px,calc(100vw - 32px))}.ask::backdrop{background:#000b}.ask h2{margin:0 0 12px}
+.passbox{margin-top:10px}form:has(input[value=public]:checked) .passbox{display:none}
