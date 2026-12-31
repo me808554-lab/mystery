@@ -47,6 +47,7 @@ main{padding:10px 12px calc(76px + env(safe-area-inset-bottom))}h1{font-size:22p
 .bigcode{font-size:30px}.chips{gap:5px}.cases img,.pick img{width:72px;height:72px}.cases span div,.pick>div{min-width:0}
 nav{padding-bottom:env(safe-area-inset-bottom)}input,textarea,select{font-size:16px}
 
+#toast{bottom:130px}}
 /* شاشة ثابتة: الصفحة نفسها لا تتحرك، المحتوى فقط ينزل ويطلع */
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
