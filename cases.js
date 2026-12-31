@@ -55,17 +55,17 @@ if(m&&!/شو|ايش/.test(m[1]))return `أهلاً ${m[1]}. تفضل، شو بد
 if(/كيفك|كيف حالك|شلونك|اخبارك/.test(n))return 'مش منيح بصراحة، اللي صار صعب. تفضل اسأل.';
 if(/مرحبا|السلام|هلا|اهلا|مساء|صباح/.test(n))return 'أهلاً يا محقق.';
 if(/شكرا|يعطيك/.test(n))return 'العفو.';}
-const RE=[/عمرك|قديش عمر|كم سنه/,/شغلك|بتشتغل|مهنتك|وظيفتك/,/وين كنت|مكانك|اي ساعه|متي|امتي|طلعت|اخر مره|وقت الجريمه/,/علاقتك|بتعرفه|شو بصير|قرابتك|مين انت/,/قهوه|فنجان| سم |مسموم|شربت|بصمات/,/كاميرا|سياره|بوابه|10:40/,/مصاري|فلوس|دين|ديون|حساب|تقرير|محاسب|شركه|سرق|رهن|ساعه|طلاق|محامي|خلاف|مشكله/,/مين قتل|مين القاتل|بتشك|مشتبه|قتلت/];
+const RE=[/عمرك|قديش عمر|كم سنه/,/شغلك|بتشتغل|مهنتك|وظيفتك/,/وين كنت|مكانك|اي ساعه|متي|امتي|طلعت|اخر مره|وقت الجريمه/,/علاقتك|بتعرفه|شو بصير|قرابتك|مين انت/,/قهوه|فنجان|شاي|كوب| سم |مسموم|شربت|بصمات/,/كاميرا|مصباح|سياره|بوابه|10:40/,/مصاري|فلوس|دين|ديون|حساب|تقرير|محاسب|شركه|سرق|رهن|ساعه|طلاق|محامي|خلاف|مشكله/,/مين قتل|مين القاتل|بتشك|مشتبه|قتلت/];
 function localReply(aid,q){const n=norm(q),a=ANS[aid];
 if(/شو اسمك|ايش اسمك/.test(n))return 'اسمي '+ALL().find(x=>x.aid==aid).title+'.';
 const c=chit(n);if(c)return c;
 if(/طقس|الجو |الجو$|مباراه|اكله|طبخ|فيلم|اغنيه|برمج|واجب/.test(n+' '))return 'ما إلي علاقة بهالحكي، اسألني عن القضية.';
 let i=RE.findIndex(r=>r.test(n));if(i==7&&/قتلت/.test(n))return 'لا، ما قتلته!';
 if(i>=0)return a[i];
-return /سامر|جريمه|قتل|مات|ليله|خميس|بيت|مكتب|باب|طارق|ليلي|كريم|فارس|مايا|عمر|دانا|معرض|لوحه|مخزن|مفتاح|شفت|سمعت|صار|ليش|دليل/.test(n)?a[8]:'هالسؤال ما إله علاقة بالقضية يا محقق.'}
+return /سامر|جريمه|قتل|مات|ليله|خميس|بيت|مكتب|باب|طارق|ليلي|كريم|فارس|مايا|عمر|دانا|معرض|لوحه|مخزن|مفتاح|شفت|سمعت|صار|ليش|دليل|فواز|مروان|هبه|رامي|ليث|ارض|418|ملف|عقد/.test(n)?a[8]:'هالسؤال ما إله علاقة بالقضية يا محقق.'}
 const db0=db;db=async(act,d)=>{const u=fbAuth.currentUser,k=`acc_${u?.uid}_${d?.id}`,c=CASES.find(x=>x.case.id==d?.id);
 if(act=='cases')return{list:CASES.map(x=>({...x.case,percent:0}))};
-if(act=='case'&&c){const s=JSON.parse(localStorage.getItem(k)||'null');return{case:c.case,assets:c.assets.filter(a=>!LOCK[a.aid]||found(d.id).includes(a.aid)),accused:s,verdict:s?s.suspect==c.killer&&s.ev.length>=2&&s.ev.every(e=>c.proof.includes(e)):null}}
+if(act=='case'&&c){const s=JSON.parse(localStorage.getItem(k)||'null');return{case:c.case,assets:c.assets.filter(a=>!LOCK[a.aid]||found(d.id).includes(a.aid)),accused:s,verdict:s?s.suspect==c.killer&&s.ev.length>=2&&s.ev.every(e=>c.proof.includes(e))&&(c.need||[]).every(g=>g.some(e=>s.ev.includes(e))):null}}
 if(act=='accuse'&&c){if(!d.ev?.length)throw 'ما بتقدر تتهم حدا بدون دليل';localStorage.setItem(k,JSON.stringify({suspect:d.suspect,ev:d.ev}));return{}}
 if(act=='case_reset'&&c){localStorage.removeItem(k);localStorage.removeItem(foundKey(d.id));return{}}
 return db0(act,d)};
