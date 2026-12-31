@@ -30,13 +30,14 @@ else if(act=='friend_add'){const t=s('code')&&await get('codes/'+s('code').toUpp
 else if(act=='friend_accept')await fs.doc('friends/'+pid(i,d.id)).update({ok:true});
 else if(act=='friend_remove')await fs.doc('friends/'+pid(i,d.id)).delete();
 else if(act=='room'){const r=await myRoom(i);if(!r)return{room:null};return{room:{...r,code:r.id},members:await Promise.all(r.members.map(async id=>({id,...await get('users/'+id)||{username:'؟'},...{id}})))}}
-else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(8,Math.max(2,+d.max||4))})}
+else if(act=='room_create'){await leave(i);await fs.doc('rooms/'+rand(6)).set({name:s('name').slice(0,40)||'غرفة تحقيق',leader:i,members:[i],max:Math.min(6,Math.max(2,+d.max||4)),public:d.vis=='public',case:s('case'),at:Date.now()})}
 else if(act=='room_join'){const k=s('code').toUpperCase(),r=k&&await get('rooms/'+k);need(r,'لا توجد غرفة بهذا الكود');if(!r.members.includes(i)){need(r.members.length<(r.max||8),'الغرفة ممتلئة');await leave(i);await fs.doc('rooms/'+k).update({members:FV.arrayUnion(i)})}}
 else if(act=='examine'){const k=d.c+'_'+d.a;if(!await get(`users/${i}/done/${k}`)){const p=await get('users/'+i),b=fs.batch();b.set(fs.doc(`users/${i}/done/${k}`),{c:d.c,a:d.a});b.update(fs.doc('users/'+i),{points:p.points+50,lastCase:d.c,lastAsset:d.a});await b.commit()}}
 else if(act=='room_case'){const r=await myRoom(i);need(r&&r.leader==i,'القائد فقط يختار القضية');await fs.doc('rooms/'+r.id).update({case:d.id})}
 else if(act=='say'){const r=await myRoom(i);need(r&&s('text'),'اكتب رسالة');await fs.collection(`rooms/${r.id}/messages`).add({from:i,name:u.displayName.slice(0,24),text:s('text').slice(0,300),at:Date.now()})}
 else if(act=='book_get')return{text:(await get(`users/${i}/book/${d.id}`))?.text||''};
 else if(act=='book')await fs.doc(`users/${i}/book/${d.id}`).set({text:s('text').slice(0,5000)});
+else if(act=='public_rooms'){const l=await all(fs.collection('rooms').where('public','==',true));return{list:l.filter(r=>Date.now()-r.at<216e5&&r.members.length<r.max)}}
 else if(act=='room_leave')await leave(i);
 else if(act=='room_invite'){const r=await myRoom(i);need(r,'غير مسموح');await note(d.id,i,u.displayName+' يدعوك للانضمام إلى غرفته',r.id)}
 else if(act=='notes'){const l=(await all(fs.collection('notes').where('uid','==',i))).sort((a,b)=>b.at-a.at).slice(0,50);l.filter(n=>!n.read).forEach(n=>fs.doc('notes/'+n.id).update({read:true}));return{list:l}}
@@ -44,7 +45,7 @@ else if(act=='cases'){const q=fs.collection('cases'),a=await get('admins/'+i);co
 else if(act=='case'){const c=await get('cases/'+d.id);need(c,'القضية غير موجودة');const mine=await done(i);return{case:c,assets:(await all(fs.collection(`cases/${d.id}/assets`))).map(a=>({...a,aid:a.id,done:mine.includes(d.id+'_'+a.id),id:d.id+'/assets/'+a.id}))}}
 else if(act=='admin'){await admin();const[us,bl,rs]=await Promise.all(['users','blocked','rooms'].map(c=>all(fs.collection(c))));return{users:await Promise.all(us.filter(x=>!bl.some(b=>b.id==x.id)).map(async x=>({...x,admin:x.id==i}))),rooms:rs.map(r=>({...r,n:r.members.length}))}}
 else if(act=='case_save'){await admin();need(s('number')&&s('title'),'رقم الملف والاسم مطلوبان');need(!(await all(fs.collection('cases').where('number','==',s('number')))).some(c=>c.id!=d.id),'رقم الملف مستخدم');
-const v={number:s('number'),title:s('title'),description:s('description').slice(0,3000),difficulty:+d.difficulty||1,published:!!d.published};if(d.file)v.cover=await file(d.file,'image/',200000,900);await(d.id?fs.doc('cases/'+d.id).update(v):fs.collection('cases').add(v))}
+const v={number:s('number'),title:s('title'),description:s('description').slice(0,3000),warning:s('warning').slice(0,200),difficulty:+d.difficulty||1,published:!!d.published};if(d.file)v.cover=await file(d.file,'image/',200000,900);await(d.id?fs.doc('cases/'+d.id).update(v):fs.collection('cases').add(v))}
 else if(act=='asset_add'){await admin();const type=s('type');need(type in KINDS&&s('title'),'النوع والعنوان مطلوبان');await fs.collection(`cases/${d.case_id}/assets`).add({type,title:s('title'),body:s('body').slice(0,3000),album:s('album'),file:await file(d.file,type=='audio'?'audio/':type=='image'||type=='suspect'?'image/':'')})}
 else if(act=='asset_delete')await fs.doc('cases/'+d.id).delete();
 else if(act=='user_delete'){need(d.id!=i,'لا يمكنك حظر نفسك');await fs.doc('blocked/'+d.id).set({at:Date.now()})}

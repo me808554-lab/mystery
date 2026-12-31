@@ -22,8 +22,8 @@ service cloud.firestore{match /databases/{db}/documents{
   allow delete:if ok()&&me() in resource.data.users;}
  match /rooms/{r}{
   allow get:if ok();
-  allow list:if admin()||(ok()&&me() in resource.data.members);
-  allow create:if ok()&&request.resource.data.leader==me()&&request.resource.data.members==[me()]&&request.resource.data.max is int&&request.resource.data.max>=2&&request.resource.data.max<=8;
+  allow list:if admin()||(ok()&&(me() in resource.data.members||resource.data.public==true));
+  allow create:if ok()&&request.resource.data.leader==me()&&request.resource.data.members==[me()]&&request.resource.data.max is int&&request.resource.data.max>=2&&request.resource.data.max<=8&&request.resource.data.public is bool;
   allow update:if ok()&&changed().hasOnly(['members','leader'])&&(
    (!(me() in resource.data.members)&&me() in request.resource.data.members&&request.resource.data.members.hasAll(resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()+1&&request.resource.data.members.size()<=resource.data.get('max',8)&&request.resource.data.leader==resource.data.leader)||
    (me() in resource.data.members&&!(me() in request.resource.data.members)&&resource.data.members.hasAll(request.resource.data.members)&&request.resource.data.members.size()==resource.data.members.size()-1&&request.resource.data.leader in request.resource.data.members&&(resource.data.leader==me()||request.resource.data.leader==resource.data.leader)));
