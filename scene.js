@@ -1,6 +1,12 @@
 // مسرح الجريمة 3D: مكتب فواز
 const K=[1.4,1.15,1.4];
 const SPOT={tea:[.7,.8,-.5],notebook:[.72,.8,-.15],copy1:[.72,.8,.25],copy2:[.72,.8,.6],sms:[1.3,.8,.9],audio:[.7,.8,.98],bank:[-.55,1.2,-1.95],calls:[.55,1.2,-1.95],clock:[-2.95,1.6,1.95],lamp:[2.6,.05,-1.3],file:[.3,.03,1.55],torn:[2.7,.03,.4],envelope:[-.55,.52,-.35],lampreport:[-.55,.52,.95],docreport:[0,.03,.3],note:[-2.1,1.1,-2.22],receipt:[2.1,1.1,-2.22],key:[-2.6,1.05,-1.55],cam:[3.2,2.3,-1.8],entry:[3.2,1.3,1.2]};
+const FILES={},PCT={};
+function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=2');x.responseType='arraybuffer';
+x.onprogress=e=>{if(e.lengthComputable)PCT[n]=Math.round(e.loaded/e.total*100)};
+x.onload=()=>x.status==200&&new TextDecoder().decode(x.response.slice(0,4))=='glTF'?ok(x.response):no(Error(`ملف ${f} مش موجود على الموقع (${x.status})`));
+x.onerror=()=>no(Error(`النت قطع وأنا بحمّل ${f}`));x.send()}).catch(e=>{delete FILES[n];throw e})}
+[1,2].forEach(n=>charFile(n).catch(console.error));
 function openScene(){
 if(!window.THREE)return toast('ما تحمّل محرك 3D، تأكد من النت');
 const T=THREE,el=document.createElement('div');el.id='scene';
@@ -44,9 +50,11 @@ const tag=label(String(i+1),.3,'#ffd21e',w[0],w[1]+.24,w[2]);const d={aid:x.aid,
 function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null};
 if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.15,0)}S.add(g);
 const tmp=new T.Group;g.add(tmp);cyl(.2,.3,1.05,'#c9a46b',0,.85,0,tmp);ball(.17,'#d9a178',0,1.55,0,tmp);cyl(.27,.27,.03,'#2e2119',0,1.68,0,tmp);cyl(.14,.17,.15,'#2e2119',0,1.76,0,tmp);[-.11,.11].forEach(x=>cyl(.08,.07,.34,'#24242e',x,.17,0,tmp));
-c.load=k=>{if(c.k!=null)return c;c.k=k;new T.GLTFLoader().load(`char${k+1}.glb?v=1`,m=>{if(dead)return;const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
+c.load=k=>{if(c.k!=null)return c;c.k=k;const wait=setInterval(()=>{if(dead||c.body||problem)return clearInterval(wait);if(!name)q('.s-info').textContent=`جاري تحميل شخصيتك ${PCT[k+1]||0}%`},300);
+const fail=e=>{console.error(e);problem='الشخصية: '+e.message;q('.s-info').textContent=problem};
+charFile(k+1).then(buf=>new T.GLTFLoader().parse(buf,'',m=>{if(dead)return;try{const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
 o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});g.remove(tmp);c.body=new T.Group;c.body.add(o);g.add(c.body);
-if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}},undefined,e=>{console.error(e);problem=`ما تحمّل ملف char${k+1}.glb، تأكد إنه مرفوع جنب office.glb`;info()});return c};
+if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}if(!name)info()}catch(e){fail(e)}},fail)).catch(fail);return c};
 c.tick=(move,run,dt,t)=>{if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
 else if(c.body){c.body.position.y=move?Math.abs(Math.sin(t*.009))*.05:0;c.body.rotation.z=move?Math.sin(t*.009)*.035:0;c.body.rotation.x=move?.05:0}};return c}
 const hero=person(),pos=hero.g.position;pos.set(3.3,0,2.9);let yaw=.8,pitch=-.2,third=true,keys={},joy=[0,0],near=null,dead=false,sent='',sentAt=0;
