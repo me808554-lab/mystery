@@ -112,6 +112,11 @@ main.onclick=e=>{const o=e.target.closest('[data-open]');if(o){panel=panel==o.da
 main.onchange=e=>{const f=e.target.closest('form[data-act=avatar]');if(f)f.requestSubmit()};
 main.oninput=e=>{if(e.target.id!='roomq')return;const q=e.target.value.trim().toLowerCase(),rows=[...main.querySelectorAll('.room')];rows.forEach(r=>r.hidden=!r.dataset.name.includes(q));$('#noroom').hidden=!rows.length||rows.some(r=>!r.hidden)};
 main.onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.id=='ask'){ask(f.q.value);f.reset();return}const d=Object.fromEntries(new FormData(f));delete d.file;if(f.dataset.act=='dm'){const t=d.text.trim();if(!t)return;f.reset();fs.collection(`friends/${pid(me.id,$('#dm').dataset.id)}/dm`).add({from:me.id,text:t,at:Date.now()}).catch(x=>{console.error(x);f.text.value=t;toast('ما انبعتت الرسالة')});return}if(f.querySelector('[name=ev]'))d.ev=new FormData(f).getAll('ev');const file=f.querySelector('[type=file]')?.files[0];if(file)d.file=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(file)});run(f.dataset.act,d)};
-onhashchange=render;render();
+onhashchange=()=>render();setTimeout(()=>render());
 // منع تكبير الشاشة بالأصابع على آيفون
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
+// شريط تحميل فوق الصفحة لما يتأخر الانتقال، عشان تعرف إن الكبسة وصلت
+const renderPage=render;let waiting=0;
+render=async()=>{waiting++;document.body.classList.add('loading');try{await renderPage()}finally{if(!--waiting)document.body.classList.remove('loading')}};
+onhashchange=render;

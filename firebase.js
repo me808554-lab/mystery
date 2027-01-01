@@ -62,3 +62,17 @@ else if(act=='asset_delete')await fs.doc('cases/'+d.id).delete();
 else if(act=='user_delete'){need(d.id!=i,'لا يمكنك حظر نفسك');await fs.doc('blocked/'+d.id).set({at:Date.now()})}
 else if(act=='room_delete')await fs.doc('rooms/'+d.id).delete();
 return{}}
+
+// تسريع التنقل: حسابك وغرفتك بينحفظوا بالذاكرة بدل ما ننطلبوا من السيرفر مع كل صفحة
+const dbNet=db;let meC=null,roomC=null;
+const dropRoom=()=>{roomC?.off();roomC=null};
+// مستمع لحظي على غرفتك: أي تغيير بيوصل لحاله
+function liveRoom(uid){if(roomC?.uid==uid)return roomC;dropRoom();const o=roomC={uid};
+o.first=new Promise((ok,no)=>{o.off=fs.collection('rooms').where('members','array-contains',uid).onSnapshot({includeMetadataChanges:true},q=>{const x=q.docs[0];o.room=x?{id:x.id,...x.data()}:null;if(x||!q.metadata.fromCache)ok()},e=>{if(roomC==o)roomC=null;no(e)})});return o}
+db=async(act,d)=>{await ready;const u=fbAuth.currentUser;
+if(act=='me'&&u){if(meC?.uid!=u.uid){const r=await dbNet(act,d);if(r.user)meC={uid:u.uid,at:Date.now(),r};return r}
+// بنرجّع المحفوظ فوراً وبنحدّثه بالخلفية كل 30 ثانية
+if(Date.now()-meC.at>30000){meC.at=Date.now();dbNet(act,d).then(r=>{if(meC&&r.user)meC.r=r}).catch(e=>{console.error(e);meC=null;if(typeof e=='string')toast(e)})}return meC.r}
+if(act=='my_room'&&u){const o=liveRoom(u.uid);await o.first;return{room:o.room}}
+if(act=='logout'){meC=null;dropRoom()}
+const r=await dbNet(act,d);if(act=='avatar'||act=='examine')meC=null;return r};
