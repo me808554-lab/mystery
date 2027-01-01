@@ -24,7 +24,7 @@ x.onerror=()=>no(Error(`النت قطع وأنا بحمّل ${f}`));x.send()}).c
 function openScene(){
 if(!window.THREE)return toast('ما تحمّل محرك 3D، تأكد من النت');
 const T=THREE,el=document.createElement('div');el.id='scene';
-el.innerHTML='<b class="s-info">جاري تحميل الغرفة…</b><button class="s-x">خروج ✕</button><div class="s-tools"><button data-s="light">🔦</button><button data-s="mic">🎙️</button><button data-s="view">👁️</button><button data-s="run">🏃</button></div><i class="s-dot"></i><div class="s-joy"><i></i></div><button class="s-act" hidden></button>';
+el.innerHTML='<b class="s-info">جاري تحميل الغرفة…</b><button class="s-x">خروج ✕</button><div class="s-tools"><button data-s="mic">🎙️</button><button data-s="view">👁️</button></div><i class="s-dot"></i><div class="s-joy"><i></i></div><button class="s-act" hidden></button>';
 document.body.append(el);document.documentElement.requestFullscreen?.().catch(()=>{});
 const q=s=>el.querySelector(s),phone=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));el.prepend(R.domElement);
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.physicallyCorrectLights=true;R.shadowMap.enabled=!phone;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -32,7 +32,6 @@ const S=new T.Scene;S.background=new T.Color('#141022');
 const cam=new T.PerspectiveCamera(70,1,.05,60);cam.rotation.order='YXZ';
 S.add(new T.HemisphereLight('#fff1dd','#3a2c24',1.1));
 const sun=new T.SpotLight('#ffe2b8',30,14,1.2,.6);sun.position.set(0,3.4,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;S.add(sun);
-const torch=new T.PointLight('#fff',0,7);S.add(torch);
 const mat=(c,o)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.7,...o});
 const add=(geo,c,x,y,z,p=S,o)=>{const m=new T.Mesh(geo,mat(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
 const box=(w,h,d,c,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),c,x,y,z,p),cyl=(a,b,h,c,x,y,z,p)=>add(new T.CylinderGeometry(a,b,h,32),c,x,y,z,p);
@@ -117,8 +116,7 @@ api('my_room').then(({room})=>{if(dead)return;hero.load(Math.max(0,room?.members
 off=base.onSnapshot(s=>s.docs.forEach(d=>{const v=d.data();if(!v.pos||v.uid==me.id)return;let f=friends.get(v.uid);if(!f){f=person(v.name).load(v.k?1:0);f.g.position.set(v.pos[0],0,v.pos[1]);friends.set(v.uid,f)}f.v=v;f.at=Date.now()}),console.error)}).catch(e=>{console.error(e);hero.load(0)});
 // تحكم
 const dirs={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
-const kd=e=>{if(document.querySelector('dialog[open]'))return;if(e.code=='KeyV')third=!third;if(e.code=='KeyE'){if(near&&!e.repeat)open(near);return}if(e.code=='KeyF')light();keys[e.code]=true;if(dirs[e.code])e.preventDefault()},ku=e=>delete keys[e.code];
-const light=()=>torch.intensity=torch.intensity?0:12;
+const kd=e=>{if(document.querySelector('dialog[open]'))return;if(e.code=='KeyV')third=!third;if(e.code=='KeyE'){if(near&&!e.repeat)open(near);return}keys[e.code]=true;if(dirs[e.code])e.preventDefault()},ku=e=>delete keys[e.code];
 let look=null,stick=null;const cv=R.domElement,joyEl=q('.s-joy'),knob=joyEl.firstChild;
 const turn=(x,y,k)=>{yaw-=x*k;pitch=Math.max(-1.3,Math.min(1.2,pitch-y*k))};
 const mm=e=>{if(document.pointerLockElement==cv)turn(e.movementX,e.movementY,.0024)};addEventListener('mousemove',mm);
@@ -129,7 +127,7 @@ const move=e=>{const r=joyEl.getBoundingClientRect();let x=(e.clientX-r.left)/r.
 joyEl.onpointerdown=e=>{stick=e.pointerId;joyEl.setPointerCapture(stick);move(e)};joyEl.onpointermove=e=>{if(e.pointerId==stick)move(e)};
 joyEl.onpointerup=joyEl.onpointercancel=()=>{stick=null;joy=[0,0];knob.style.transform=''};
 q('.s-act').onclick=()=>phone&&near&&open(near);q('.s-x').onclick=()=>close();
-el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s=='light')return light();if(b.dataset.s=='view')return third=!third;if(b.dataset.s=='run'){keys.ShiftLeft=!keys.ShiftLeft;b.classList.toggle('on',keys.ShiftLeft);return}if(!call.stream){if(!roomId)return toast('المكالمة بس لما تلعب بغرفة');return startCall(roomId)}call.muted=!call.muted;call.stream.getAudioTracks().forEach(t=>t.enabled=!call.muted);b.textContent=call.muted?'🔇':'🎙️';callUI()});
+el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s=='view')return third=!third;if(!call.stream){if(!roomId)return toast('المكالمة بس لما تلعب بغرفة');return startCall(roomId)}call.muted=!call.muted;call.stream.getAudioTracks().forEach(t=>t.enabled=!call.muted);b.textContent=call.muted?'🔇':'🎙️';callUI()});
 const size=()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};size();
 addEventListener('resize',size);addEventListener('keydown',kd);addEventListener('keyup',ku);
 const blocked=(x,z)=>Math.abs(x)>4.5||Math.abs(z)>3.5||BLOCK.some(b=>x>b.min.x-.22&&x<b.max.x+.22&&z>b.min.z-.22&&z<b.max.z+.22);
@@ -137,15 +135,14 @@ let last=performance.now();
 function frame(t){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
 let ix=joy[0],iy=joy[1];for(const k in keys)if(dirs[k]){ix+=dirs[k][0];iy+=dirs[k][1]}
 const l=Math.hypot(ix,iy),walk=ready&&l>.1&&!document.querySelector('dialog[open]');
-if(walk){const v=(keys.ShiftLeft?3.8:2.3)*dt/Math.max(1,l),dx=(ix*Math.cos(yaw)-iy*Math.sin(yaw))*v,dz=(-ix*Math.sin(yaw)-iy*Math.cos(yaw))*v;
+if(walk){const v=3.8*dt/Math.max(1,l),dx=(ix*Math.cos(yaw)-iy*Math.sin(yaw))*v,dz=(-ix*Math.sin(yaw)-iy*Math.cos(yaw))*v;
 if(!blocked(pos.x+dx,pos.z))pos.x+=dx;if(!blocked(pos.x,pos.z+dz))pos.z+=dz;hero.g.rotation.y=Math.atan2(dx,dz)}
-hero.tick(walk,keys.ShiftLeft,dt,t);
+hero.tick(walk,true,dt,t);
 friends.forEach(f=>{const p=f.g.position,dx=f.v.pos[0]-p.x,dz=f.v.pos[1]-p.z;f.g.visible=f.v.on&&Date.now()-f.at<15000;p.x+=dx*.1;p.z+=dz*.1;f.g.rotation.y=f.v.pos[2];f.tick(Math.hypot(dx,dz)>.08,false,dt,t)});
 const state=`${pos.x.toFixed(1)},${pos.z.toFixed(1)}`;if(t-sentAt>(state==sent?5000:400)){sent=state;sentAt=t;push(true)}
 hero.g.visible=third;const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 if(third)cam.position.set(clamp(pos.x+Math.sin(yaw)*2.2,4.5),2.5,clamp(pos.z+Math.cos(yaw)*2.2,3.5));else{cam.position.set(pos.x,1.68+(walk?Math.sin(t*.011)*.025:0),pos.z);hero.g.rotation.y=yaw+Math.PI}
-cam.rotation.set(third?pitch*.5-.25:pitch,yaw,0);torch.position.copy(cam.position);
-near=null;let best=1e9;for(const{d:u}of items){const dx=u.p[0]-pos.x,dz=u.p[1]-pos.z,d=Math.hypot(dx,dz);if(d>2.4)continue;const score=d+(1+(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1))*1.2;if(score<best){best=score;near=u}}
+cam.rotation.set(third?pitch*.5-.25:pitch,yaw,0);near=null;let best=1e9;for(const{d:u}of items){const dx=u.p[0]-pos.x,dz=u.p[1]-pos.z,d=Math.hypot(dx,dz);if(d>2.4)continue;const score=d+(1+(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1))*1.2;if(score<best){best=score;near=u}}
 const act=q('.s-act'),txt=near?`${phone?'🔍 افتح':'اضغط E'} · دليل ${near.n}: ${near.title}`:phone?'🔍 قرّب من دليل':'';act.hidden=!txt;act.style.opacity=near?1:.45;if(act.textContent!=txt)act.textContent=txt;
 R.render(S,cam)}
 requestAnimationFrame(frame);
