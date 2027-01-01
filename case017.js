@@ -5,7 +5,7 @@ const S=(aid,title,body,img,secret)=>({aid:'f17_'+aid,type:'suspect',title,body,
 const ids=(...a)=>a.map(x=>'f17_'+x);
 const MOTIVE=ids('docreport','copy2','bank','receipt','marwan_x'),PRESENCE=ids('cam','lamp','lampreport','calls','garage');
 CASES.push({killer:'f17_samer',proof:[...MOTIVE,...PRESENCE],need:[MOTIVE,PRESENCE],
-case:{id:'c004',number:'017',title:'آخر شاهد',difficulty:3,victims:1,published:true,intro:'videos/case017_intro.mp4?v=1',video:'videos/case017.mp4',cover:P017('cover'),
+case:{id:'c004',number:'017',title:'آخر شاهد',difficulty:3,victims:1,published:true,intro:'videos/case017_intro.mp4?v=4',video:'videos/case017.mp4',cover:P017('cover'),
 description:'ليلة 14 شباط 2026 انلقى فواز العوامله ميت داخل مكتبه العقاري في عمّان. المكتب مسكّر، والأوراق مبعثرة، وملف الأرض رقم 418 مفقود. خمسة إلهم علاقة فيه. قارن الأقوال بالوثائق والتوقيتات، وواجه كل واحد باللي بتلاقيه. الدافع لحاله ما بكفي.'},
 assets:[
 {aid:'f17_fawaz',type:'victim',title:'فواز العوامله',body:'58 سنة، صاحب مكتب عقارات. دقيق وبحتفظ بنسخ من كل ورقة.',file:P017('fawaz'),id:'c004/assets/f17_fawaz',builtin:true},
