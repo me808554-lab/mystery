@@ -1,12 +1,17 @@
 // مايك ومكالمة صوتية مع المتهمين (من المتصفح نفسه، بدون أي تكلفة إضافية)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const TTS_MODEL='gemini-3.8-flash-lite-tts';
+// كل موديل إله حصة لحاله: لما يخلص الأول بنجرب التاني، وبعد دقيقة بنرجع نجربه
+const TTS_MODELS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'],resting={};
 // صوت لكل متهم
 const VOICES={f17_samer:'Algenib',f17_marwan:'Achird',f17_hiba:'Sulafat',f17_rami:'Puck',f17_laith:'Charon'};
 let audio,source;const clips=new Map;
 async function voiceOf(aid,text){const name=VOICES[aid]||'Iapetus',key=name+text;if(clips.has(key))return clips.get(key);
-const{G,ai}=await loadAI(),model=G.getGenerativeModel(ai,{model:TTS_MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}});
+const{G,ai}=await loadAI();let error=Error('no tts quota');
+for(const id of TTS_MODELS){if(resting[id]>Date.now())continue;
+try{const model=G.getGenerativeModel(ai,{model:id,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}});
 const data=(await model.generateContent(text)).response.inlineDataParts()[0].inlineData.data;clips.set(key,data);return data}
+catch(e){error=e;if(/429|quota|exhausted/i.test(e?.message))resting[id]=Date.now()+60000}}
+throw error}
 const baseChat=openChat;
 openChat=()=>{baseChat();const d=document.querySelector('dialog.chatpage');if(!d)return;
 const head=d.querySelector('.chathead'),form=d.querySelector('form.composer'),input=form.querySelector('input'),suspect=who;
