@@ -16,7 +16,8 @@ bank:[-.72,1.361,-3.4],calls:[.72,1.361,-3.35],
 // على الحيط
 clock:[-4.13,1.84,2.73],cam:[4.48,2.65,-2.52],entry:[4.74,1.5,.72]};
 const FILES={},PCT={};
-function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=4');x.responseType='arraybuffer';
+let ROOM;const roomFile=()=>ROOM||=fetch('office.glb?v=2').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{ROOM=null;throw e});
+function charFile(n){return FILES[n]||=new Promise((ok,no)=>{const x=new XMLHttpRequest,f=`char${n}.glb`;x.open('GET',f+'?v=5');x.responseType='arraybuffer';
 x.onprogress=e=>{if(e.lengthComputable)PCT[n]=Math.round(e.loaded/e.total*100)};
 x.onload=()=>x.status==200&&new TextDecoder().decode(x.response.slice(0,4))=='glTF'?ok(x.response):no(Error(`ملف ${f} مش موجود على الموقع (${x.status})`));
 x.onerror=()=>no(Error(`النت قطع وأنا بحمّل ${f}`));x.send()}).catch(e=>{delete FILES[n];throw e})}
@@ -26,8 +27,8 @@ if(!window.THREE)return toast('ما تحمّل محرك 3D، تأكد من ال�
 const T=THREE,el=document.createElement('div');el.id='scene';
 el.innerHTML='<b class="s-info">جاري تحميل الغرفة…</b><button class="s-x">خروج ✕</button><div class="s-tools"><button data-s="mic">🎙️</button><button data-s="view">👁️</button></div><i class="s-dot"></i><div class="s-joy"><i></i></div><button class="s-act" hidden></button>';
 document.body.append(el);document.documentElement.requestFullscreen?.().catch(()=>{});
-const q=s=>el.querySelector(s),phone=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));el.prepend(R.domElement);
-R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.physicallyCorrectLights=true;R.shadowMap.enabled=!phone;R.shadowMap.type=T.PCFSoftShadowMap;
+const q=s=>el.querySelector(s),phone=matchMedia('(pointer:coarse)').matches,R=new T.WebGLRenderer({antialias:!phone,powerPreference:'high-performance'});let ratio=Math.min(devicePixelRatio,phone?1.25:1.5);const maxRatio=ratio;R.setPixelRatio(ratio);el.prepend(R.domElement);
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.physicallyCorrectLights=true;R.shadowMap.enabled=!phone;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
 const S=new T.Scene;S.background=new T.Color('#141022');
 const cam=new T.PerspectiveCamera(70,1,.05,60);cam.rotation.order='YXZ';
 S.add(new T.HemisphereLight('#fff1dd','#3a2c24',1.1));
@@ -45,9 +46,9 @@ add(new T.LatheGeometry(v([[0,0],[.06,.004],[.095,.018]]),32),'#f4efe6',0,0,0,g,
 add(new T.CircleGeometry(.052,32),liquid,0,.088,0,g,{roughness:.15}).rotation.x=-Math.PI/2;add(new T.TorusGeometry(.028,.007,10,24),'#f4efe6',.066,.056,0,g,china);return g}
 // الغرفة
 const BLOCK=[];let ready=false;
-new T.GLTFLoader().load('office.glb?v=1',g=>{if(dead)return;g.scene.scale.set(...K);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});S.add(g.scene);S.updateMatrixWorld(true);
+roomFile().then(buf=>new Promise((ok,no)=>new T.GLTFLoader().parse(buf,'',ok,no))).then(g=>{if(dead)return;g.scene.scale.set(...K);g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});S.add(g.scene);S.updateMatrixWorld(true);
 g.scene.traverse(o=>{if(/^(Executive_Desk|Guest_Chair|Fireplace|Bookcase_[LR]|Globe_Stand|Tall_Clock|Fig_Tree|Leather_Chair)(_[12]|_Base)?$/.test(o.name))BLOCK.push(new T.Box3().setFromObject(o))});
-g.scene.traverse(o=>{if(/^Gold_Curtain_[LR]$/.test(o.name))o.scale.z=1});ready=true;info()},undefined,e=>{console.error(e);q('.s-info').textContent='ما تحمّل ملف الغرفة office.glb'});
+g.scene.traverse(o=>{if(/^Gold_Curtain_[LR]$/.test(o.name))o.scale.z=1});g.scene.updateMatrixWorld(true);g.scene.traverse(o=>o.matrixAutoUpdate=false);R.compile(S,cam);R.shadowMap.needsUpdate=true;ready=true;info()}).catch(e=>{console.error(e);q('.s-info').textContent='ما تحمّل ملف الغرفة office.glb'});
 // طاولات الأدلة (بتمنع المشي من خلالها)
 [[-4.12,0,.55,3.6],[4.3,-1.2,.55,3],[-.15,3.3,7.1,.5]].forEach(([x,z,w,d])=>{box(w,.06,d,'#4a2c1a',x,TOP-.035,z);
 [-1,1].forEach(a=>[-1,1].forEach(b=>box(.07,TOP-.06,.07,'#2e1b10',x+a*(w/2-.07),(TOP-.06)/2,z+b*(d/2-.07))));BLOCK.push(new T.Box3(new T.Vector3(x-w/2,0,z-d/2),new T.Vector3(x+w/2,TOP,z+d/2)))});
@@ -97,12 +98,13 @@ float w=smoothstep(-0.08,-0.42,position.y);float side=smoothstep(-0.035,0.035,po
 vec2 r=vec2(position.y+0.08,position.z);transformed.y=cos(a)*r.x-sin(a)*r.y-0.08;transformed.z=sin(a)*r.x+cos(a)*r.y;
 transformed.y+=max(0.0,cos(phase)*side)*amp*0.18*smoothstep(-0.45,-0.9,position.y);`)}})}
 function person(name){const g=new T.Group,c={g,k:null,mix:null,acts:{},cur:null,body:null,amp:{value:0},phase:{value:0}};
+const blob=new T.Mesh(new T.CircleGeometry(.3,24),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.012;g.add(blob);
 if(name){const t=label(name,.8,'#fff',0,0,0);g.add(t);t.position.set(0,2.15,0)}S.add(g);
-const tmp=new T.Group;g.add(tmp);cyl(.2,.3,1.05,'#c9a46b',0,.85,0,tmp);ball(.17,'#d9a178',0,1.55,0,tmp);cyl(.27,.27,.03,'#2e2119',0,1.68,0,tmp);cyl(.14,.17,.15,'#2e2119',0,1.76,0,tmp);[-.11,.11].forEach(x=>cyl(.08,.07,.34,'#24242e',x,.17,0,tmp));
+const tmp=new T.Group;g.add(tmp);cyl(.2,.3,1.05,'#c9a46b',0,.85,0,tmp);ball(.17,'#d9a178',0,1.55,0,tmp);cyl(.27,.27,.03,'#2e2119',0,1.68,0,tmp);cyl(.14,.17,.15,'#2e2119',0,1.76,0,tmp);[-.11,.11].forEach(x=>cyl(.08,.07,.34,'#24242e',x,.17,0,tmp));tmp.traverse(o=>o.castShadow=false);
 c.load=k=>{if(c.k!=null)return c;c.k=k;const wait=setInterval(()=>{if(dead||c.body||problem)return clearInterval(wait);if(!name)q('.s-info').textContent=`جاري تحميل شخصيتك ${PCT[k+1]||0}%`},300);
 const fail=e=>{console.error(e);problem='الشخصية: '+e.message;q('.s-info').textContent=problem;clearInterval(wait);if(k==0&&!c.body){c.k=null;c.load(1)}};
 charFile(k+1).then(buf=>{const dog=setTimeout(()=>fail(Error(`char${k+1}.glb وصل بس ما انفتح`)),20000);new T.GLTFLoader().parse(buf,'',m=>{clearTimeout(dog);if(dead||c.body)return;try{const o=m.scene,b=new T.Box3().setFromObject(o),sc=1.78/(b.max.y-b.min.y);o.scale.setScalar(sc);o.position.y=-b.min.y*sc;
-o.traverse(x=>{if(x.isMesh){x.castShadow=x.receiveShadow=true;x.frustumCulled=false}});g.remove(tmp);c.body=new T.Group;c.body.add(o);g.add(c.body);
+o.traverse(x=>{if(x.isMesh){x.receiveShadow=true;x.frustumCulled=false}});g.remove(tmp);c.body=new T.Group;c.body.add(o);g.add(c.body);
 if(m.animations.length){c.mix=new T.AnimationMixer(o);m.animations.forEach(a=>c.acts[a.name]=c.mix.clipAction(a))}if(!name)info();if(!m.animations.length)legs(o,c)}catch(e){fail(e)}},e=>{clearTimeout(dog);fail(e)})}).catch(fail);return c};
 c.tick=(move,run,dt,t)=>{c.amp.value+=((move?run?.6:.42:0)-c.amp.value)*.15;c.phase.value+=move?dt*(run?11:7.5):0;if(c.mix){const a=c.acts[move?run?'Run':'Walk':'Idle'];if(a&&a!=c.cur){a.reset().fadeIn(.2).play();a.timeScale=move&&!run?1.4:1;c.cur?.fadeOut(.2);c.cur=a}c.mix.update(dt)}
 else if(c.body){c.body.position.y=move?Math.abs(Math.cos(c.phase.value))*.035:0;c.body.rotation.x=move?.03:0}};return c}
@@ -131,8 +133,11 @@ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s=='view'
 const size=()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};size();
 addEventListener('resize',size);addEventListener('keydown',kd);addEventListener('keyup',ku);
 const blocked=(x,z)=>Math.abs(x)>4.5||Math.abs(z)>3.5||BLOCK.some(b=>x>b.min.x-.22&&x<b.max.x+.22&&z>b.min.z-.22&&z<b.max.z+.22);
-let last=performance.now();
+let shown,last=performance.now(),slow=0,frames=0,since=last;
+// إذا الجهاز ضعيف بننزّل دقة الرسم شوي شوي، وإذا مرتاح بنرجّعها
+function tune(t){frames++;if(t-since<1500)return;const fps=frames*1000/(t-since);frames=0;since=t;const next=fps<40?Math.max(Math.min(.85,maxRatio),ratio-.15):fps>56?Math.min(maxRatio,ratio+.1):ratio;if(next!=ratio){ratio=next;R.setPixelRatio(ratio);size()}}
 function frame(t){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
+if(document.querySelector('dialog[open]')){frames=0;since=t;return}tune(t);
 let ix=joy[0],iy=joy[1];for(const k in keys)if(dirs[k]){ix+=dirs[k][0];iy+=dirs[k][1]}
 const l=Math.hypot(ix,iy),walk=ready&&l>.1&&!document.querySelector('dialog[open]');
 if(walk){const v=3.8*dt/Math.max(1,l),dx=(ix*Math.cos(yaw)-iy*Math.sin(yaw))*v,dz=(-ix*Math.sin(yaw)-iy*Math.cos(yaw))*v;
@@ -143,7 +148,7 @@ const state=`${pos.x.toFixed(1)},${pos.z.toFixed(1)}`;if(t-sentAt>(state==sent?5
 hero.g.visible=third;const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 if(third)cam.position.set(clamp(pos.x+Math.sin(yaw)*2.2,4.5),2.5,clamp(pos.z+Math.cos(yaw)*2.2,3.5));else{cam.position.set(pos.x,1.68+(walk?Math.sin(t*.011)*.025:0),pos.z);hero.g.rotation.y=yaw+Math.PI}
 cam.rotation.set(third?pitch*.5-.25:pitch,yaw,0);near=null;let best=1e9;for(const{d:u}of items){const dx=u.p[0]-pos.x,dz=u.p[1]-pos.z,d=Math.hypot(dx,dz);if(d>2.4)continue;const score=d+(1+(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(d||1))*1.2;if(score<best){best=score;near=u}}
-const act=q('.s-act'),txt=near?`${phone?'🔍 افتح':'اضغط E'} · دليل ${near.n}: ${near.title}`:phone?'🔍 قرّب من دليل':'';act.hidden=!txt;act.style.opacity=near?1:.45;if(act.textContent!=txt)act.textContent=txt;
+const act=q('.s-act'),txt=near?`${phone?'🔍 افتح':'اضغط E'} · دليل ${near.n}: ${near.title}`:phone?'🔍 قرّب من دليل':'';if(txt!==shown){shown=txt;act.hidden=!txt;act.style.opacity=near?1:.45;act.textContent=txt}
 R.render(S,cam)}
 requestAnimationFrame(frame);
 function close(){if(dead)return;dead=true;push(false);off?.();removeEventListener('resize',size);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mousemove',mm);document.exitPointerLock?.();R.dispose();R.forceContextLoss();el.remove();if(document.fullscreenElement)document.exitFullscreen()}}
